@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { listingPrice, listings } from "@/lib/discovery";
+import { readRegistryExamples } from "@/lib/registry-examples";
 import { Workspace } from "../../workspace-ui";
 import style from "./examples.module.css";
 
@@ -8,32 +9,8 @@ export const metadata = {
   description: "Explore fictional wishlists that combine gifts, outings, and creative experiences.",
 };
 
-type RegistryExample = {
-  slug: string;
-  title: string;
-  kind: string;
-  description: string;
-  listing_slugs: string[];
-};
-
-async function registryExamples(): Promise<RegistryExample[]> {
-  const url = process.env.NEXT_PUBLIC_FAMILY_SUPABASE_URL;
-  const apiKey = process.env.NEXT_PUBLIC_FAMILY_SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !apiKey) return [];
-  try {
-    const response = await fetch(
-      new URL("/rest/v1/registry_examples?select=slug,title,kind,description,listing_slugs&order=title", url),
-      { headers: { apikey: apiKey }, cache: "no-store", signal: AbortSignal.timeout(3500) },
-    );
-    if (response.ok) return await response.json() as RegistryExample[];
-  } catch {
-    // Keep discovery navigation available if the registry database is temporarily unreachable.
-  }
-  return [];
-}
-
 export default async function RegistryExamplesPage() {
-  const [examples, catalog] = await Promise.all([registryExamples(), listings()]);
+  const [examples, catalog] = await Promise.all([readRegistryExamples(), listings()]);
   const bySlug = new Map(catalog.items.map((listing) => [listing.slug, listing]));
 
   return <Workspace active="registries" title="What could go on a wishlist?" intro="Browse fictional registries that mix things to unwrap with things to do together.">

@@ -1,0 +1,74 @@
+.family,.registry,.provider{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);align-items:center;gap:clamp(24px,5vw,74px);padding:clamp(24px,4vw,52px);margin:0 0 22px;border:1px solid #d7dbce;scroll-margin-top:18px}
+.family{background:#e8eee0}
+.registry{background:#f2e9d8;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+.provider{background:#123c2e;border-color:#123c2e;color:#fbf6e8}
+.copy h2{font:800 clamp(34px,4.1vw,63px)/.99 Manrope,system-ui,sans-serif;letter-spacing:-.066em;margin:12px 0 16px;max-width:15ch;text-wrap:balance}
+.copy>p:not(.kicker){max-width:44ch;color:#40564a;line-height:1.55;margin:0 0 19px}
+.provider .copy>p:not(.kicker){color:#e5eddf}
+.kicker{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:#28523b;margin:0}
+.provider .kicker{color:#f9db60}
+.linkRow{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}
+.primary,.textLink{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:13px}
+.primary{background:#123c2e;color:#fffdf5;padding:11px 14px;border-radius:6px;text-decoration:none}
+.provider .primary{color:#19301f;background:#f9db60}
+.textLink{text-underline-offset:4px}
+.primary:hover{outline:2px solid currentColor;outline-offset:2px}
+.familyApp,.registryApp,.providerApp{background:#fffef6;color:#18291e;border:1px solid #aebdb0;min-width:0}
+.familyApp>header,.registryApp>header,.providerApp>header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:13px 16px;border-bottom:1px solid #d4dace}
+.familyApp>header strong{display:block;font-size:18px;letter-spacing:-.035em}
+.familyApp>header span,.registryApp>header p,.providerApp>header span{font-size:11px;color:#465e4f;font-weight:700;margin:0}
+.profileRow{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:12px 16px;border-bottom:1px solid #d4dace}
+.profileRow a{display:flex;gap:6px;align-items:center;text-decoration:none;font-size:12px;min-height:33px}
+.profileRow a:hover strong{text-decoration:underline}
+.profileRow small{display:block;color:#526054}
+.avatarA,.avatarB{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;font-weight:800;background:#ebcf80}
+.avatarB{background:#ded2f1}
+.profileRow .personal{margin-left:auto;color:#28523b;font-weight:800}
+.familyColumns{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:12px;padding:13px 16px 16px}
+.familyColumns h3{font-size:13px;margin:0 0 7px;display:flex;align-items:center;gap:5px}
+.calendarItem{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:7px;border-bottom:1px solid #e1e5da;padding:8px 0;text-decoration:none}
+.calendarItem:last-child{border-bottom:0}
+.calendarItem strong,.savedShelf strong{display:block;font-size:12px;line-height:1.18}
+.calendarItem small,.savedShelf small{display:block;color:#526054;font-size:10px;padding-top:3px}
+.calendarDay{color:#2c5038;background:#ecf1e5;border:1px solid #d6e1d1;min-width:40px;text-align:center;padding:4px;font-size:10px;font-weight:800}
+.savedShelf{background:#f0ebf8;padding:10px;min-width:0}
+.savedShelf a{display:block;text-decoration:none}
+.savedShelf a>span{display:block;margin:8px 0 4px;color:#4a4664;font-size:10px}
+.savedShelf .subtle{margin-top:12px;display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:800}
+.calendarItem:hover strong,.savedShelf a:hover strong,.savedShelf .subtle:hover{text-decoration:underline}
+.registryApp{border-color:#bbad98}
+.registryApp>header{background:#fdf5e2;border-color:#e5d8c4}
+.registryApp h3,.providerApp h3{font:800 24px/1.05 Manrope,system-ui,sans-serif;letter-spacing:-.04em;margin:4px 0}
+.registryApp>header>span{font-weight:800;color:#526054;white-space:nowrap;font-size:11px}
+.registryApp ul{list-style:none;margin:0;padding:0 13px}
+.registryApp li+li{border-top:1px solid #e7dfd1}
+.registryApp li a{display:grid;grid-template-columns:52px minmax(0,1fr) auto auto;gap:9px;align-items:center;padding:6px 0;text-decoration:none}
+.registryApp li a:hover strong{text-decoration:underline}
+.registryApp img{object-fit:cover}
+.registryApp li strong{font-size:13px;display:block}
+.registryApp li small{font-size:10px;color:#526054;display:block}
+.price{font-size:12px;font-weight:800}
+.providerApp>header{background:#e7eee0}
+.providerApp>header p{margin:6px 0 0;display:flex;align-items:center;gap:4px;font-size:12px}
+.providerApp>header a{display:grid;place-items:center;width:38px;height:38px;border:1px solid #a9b6a7;text-decoration:none}
+.providerOfferings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0 13px}
+.providerOfferings a{display:flex;flex-direction:column;gap:6px;padding:11px 8px;text-decoration:none;min-width:0}
+.providerOfferings a+a{border-left:1px solid #deded1}
+.providerOfferings a:hover strong{text-decoration:underline}
+.providerOfferings a>span{font-size:10px;color:#526054}
+.providerOfferings strong{font-size:13px;line-height:1.2}
+.providerOfferings svg{margin-top:auto}
+@media(max-width:760px){
+.family,.registry,.provider{grid-template-columns:minmax(0,1fr);gap:16px;padding:19px 14px;margin-bottom:16px}
+.copy h2{font-size:clamp(32px,8.5vw,46px);margin:8px 0 9px;max-width:20ch}
+.copy>p:not(.kicker){font-size:14px;line-height:1.42;margin-bottom:12px}
+.familyApp>header,.registryApp>header,.providerApp>header,.profileRow,.familyColumns{padding-inline:10px}
+.familyColumns{gap:7px}
+.profileRow .personal{margin-left:0}
+}
+@media(max-width:380px){
+.profileRow{gap:6px}
+.profileRow a{font-size:11px}
+.familyColumns{grid-template-columns:minmax(0,1fr)}
+.calendarItem{padding:6px 0}
+}
