@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { allBusinesses, listingPrice, listingTime, listings, type Listing } from "@/lib/discovery";
 import DiscoveryLive from "./discovery-live";
+import { FamilyPreview, ProviderPreview, RegistryPreview } from "./home-ecosystem";
 import SemanticIdeas from "./semantic-ideas";
 
 const locations = ["Brooklyn", "Staten Island", "Manhattan", "Jersey City", "Hoboken", "Bayonne"];
@@ -12,7 +13,13 @@ const types = [
   { label: "Products", value: "Product", mark: "✿", color: "lemon" },
   { label: "Birthdays", value: "Birthday", mark: "✧", color: "pink" },
 ];
-const ideas = ["Free this weekend", "Indoor fun for toddlers", "Science gifts", "Birthdays under $300"];
+const example = "Free this weekend";
+const ideas = [example, "Indoor fun for toddlers", "Science gifts"];
+const journeys = [
+  { name: "Discover", description: "Find activities, outings and gifts", href: "/?all=1#results", mark: "✦", tone: "yellow" },
+  { name: "Plan", description: "Save favorites and make a plan", href: "/family", mark: "◫", tone: "green" },
+  { name: "Celebrate", description: "Share a wishlist for any occasion", href: "/registries/examples", mark: "✿", tone: "lavender" },
+];
 const catalogImages = new Set(["arts", "books", "food", "music", "nature", "outdoors", "performance", "play", "sports", "stem"].map((name) => `/catalog/${name}.webp`));
 type Params = Record<string, string | string[] | undefined>;
 
@@ -66,6 +73,17 @@ function ListingCard({ listing }: { listing: Listing }) {
   );
 }
 
+function SearchForm({ query }: { query: string }) {
+  return (
+    <form className="discovery-search" action="/#results">
+      <label className="discovery-sr" htmlFor="discovery-query">Tell us what you’re looking for</label>
+      <span className="discovery-lens" aria-hidden="true" />
+      <input id="discovery-query" name="q" defaultValue={query} placeholder="Try “free this weekend”" maxLength={250} />
+      <button type="submit">Search <span aria-hidden="true">→</span></button>
+    </form>
+  );
+}
+
 export default async function Home({ searchParams }: { searchParams: Promise<Params> }) {
   const params = await searchParams;
   const query = value(params, "q");
@@ -81,67 +99,106 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
     accessibility: value(params, "accessibility"),
   };
   const hasSearch = Boolean(query || Object.values(filters).some(Boolean));
-  const showSpotlights = !hasSearch && !browseAll;
-  const [{ items, criteria, source }, businesses] = await Promise.all([
+  const showHome = !hasSearch && !browseAll;
+  const [{ items, criteria, source }, businesses, sample] = await Promise.all([
     listings(query, filters),
-    showSpotlights ? allBusinesses() : Promise.resolve([]),
+    showHome ? allBusinesses() : Promise.resolve([]),
+    showHome ? listings(example) : Promise.resolve(null),
   ]);
   const fallback = hasSearch && items.length === 0 ? featuredListings((await listings()).items, 4) : [];
-  const visibleListings = fallback.length ? fallback : showSpotlights ? featuredListings(items, 8) : items;
+  const visibleListings = fallback.length ? fallback : showHome ? featuredListings(items, 4) : items;
+  const resultsTitle = hasSearch
+    ? (query ? "Search results" : filters.location || filters.category || types.find((type) => type.value === filters.kind)?.label || "Explore nearby")
+    : browseAll ? "All listings" : "A few ideas to get you going";
+
   return (
-    <div className="discovery">
+    <div className="discovery editorial-home">
       {source === "supabase" && <DiscoveryLive />}
       <header className="discovery-header">
-        <div className="discovery-width discovery-header-inner">
+        <div className="home-shell discovery-header-inner">
           <Link className="discovery-logo" href="/" aria-label="Actkidvities Reimagined home"><span className="discovery-logo-mark" aria-hidden="true">✳︎</span><span>actkidvities<small>REIMAGINED</small></span></Link>
           <nav aria-label="Main navigation">
             <Link href="/" aria-current="page">Discover</Link>
             <Link href="/family">My family</Link>
-            <Link href="/registries">Registries</Link>
+            <Link href="/registries/examples">Registries</Link>
           </nav>
           <Link className="discovery-studio" href="/studio">Provider studio <span aria-hidden="true">→</span></Link>
         </div>
       </header>
       <main>
-        <section className="discovery-hero">
-          <div className="discovery-width discovery-hero-inner">
-            <div className="discovery-hero-copy">
-              <p className="discovery-eyebrow"><span aria-hidden="true">✦</span> NYC & NORTH JERSEY</p>
-              <h1>Good days<br /> start here<span>.</span></h1>
-              <p>Find something to do, somewhere to go, or a gift they’ll love.</p>
-              <form className="discovery-search" action="/#results">
-                <label className="discovery-sr" htmlFor="discovery-query">Tell us what you’re looking for</label>
-                <span className="discovery-lens" aria-hidden="true" />
-                <input id="discovery-query" name="q" defaultValue={query} placeholder="Fun under $50 this weekend" maxLength={250} />
-                <button type="submit">Search <span aria-hidden="true">→</span></button>
-              </form>
-              <div className="discovery-ideas" aria-label="Suggested searches">
-                {ideas.map((idea) => <Link key={idea} href={`/?q=${encodeURIComponent(idea)}#results`}>{idea}</Link>)}
+        {showHome ? (
+          <>
+            <section className="home-intro home-shell" aria-labelledby="home-title">
+              <div className="home-intro-copy">
+                <h1 id="home-title">Everything childhood. <em>All in one place.</em></h1>
+                <p>Discover their next adventure, plan family time and create wishlists for every age, interest and occasion.</p>
+                <nav className="home-journeys" aria-label="Explore Actkidvities">
+                  {journeys.map(({ name, description, href, mark, tone }) => (
+                    <Link key={name} href={href}>
+                      <span className={tone} aria-hidden="true">{mark}</span>
+                      <strong>{name}</strong>
+                      <small>{description}</small>
+                    </Link>
+                  ))}
+                </nav>
               </div>
+              <div className="home-search-preview">
+                <div className="home-preview-header">
+                  <h2>What sounds good?</h2>
+                  <span>NYC & North Jersey</span>
+                </div>
+                <SearchForm query="" />
+                <div className="discovery-ideas" aria-label="Suggested searches">
+                  {ideas.map((idea) => <Link key={idea} href={`/?q=${encodeURIComponent(idea)}#results`}>{idea}</Link>)}
+                </div>
+                {sample && sample.items.length > 0 && (
+                  <div className="home-preview-results">
+                    <div className="home-preview-caption"><strong>{example}</strong><Link href={`/?q=${encodeURIComponent(example)}#results`}>See results <span aria-hidden="true">→</span></Link></div>
+                    {sample.items.slice(0, 2).map((listing) => (
+                      <Link href={`/listing/${listing.slug}`} className="home-preview-row" key={listing.slug}>
+                        <span className="home-result-mark" aria-hidden="true">{listing.kind === "Event" ? "✦" : "✳"}</span>
+                        <span><strong>{listing.title}</strong><small>{listing.location}{listing.starts_at && ` · ${listingTime(listing.starts_at)}`}</small></span>
+                        <b>{listingPrice(listing.price)}</b>
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </section>
+            <div className="home-shell home-ecosystem">
+              <FamilyPreview />
+              <RegistryPreview />
+              <ProviderPreview />
             </div>
-            <div className="discovery-hero-visual">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img alt="Children exploring a sunny garden trail near the Brooklyn Bridge" src="/discovery-hero.webp" fetchPriority="high" width={1400} height={933} />
+          </>
+        ) : (
+          <section className="home-search-page home-shell" aria-label="Search discovery">
+            <h1>Explore nearby</h1>
+            <SearchForm query={query} />
+            <div className="discovery-ideas" aria-label="Suggested searches">
+              {ideas.map((idea) => <Link key={idea} href={`/?q=${encodeURIComponent(idea)}#results`}>{idea}</Link>)}
             </div>
-          </div>
-        </section>
-        <div className="discovery-width">
-          <nav className="discovery-types" aria-label="Browse by listing type">
-            {types.map(({label, value: kind, mark, color}) => <Link className={filters.kind === kind ? "discovery-type-active" : undefined} key={kind} href={`/?kind=${kind}#results`}><span className={`discovery-type-icon ${color}`} aria-hidden="true">{mark}</span><strong>{label}</strong><span className="discovery-type-arrow" aria-hidden="true">→</span></Link>)}
-          </nav>
+          </section>
+        )}
+        <div className="home-shell">
           <section className="discovery-results" id="results" aria-labelledby="results-title">
             <div className="discovery-results-heading">
               <div>
-                <p className="discovery-eyebrow"><span aria-hidden="true">✦</span> {hasSearch ? "DISCOVERY RESULTS" : "THE LOCAL EDIT"}</p>
-                <h2 id="results-title">{hasSearch ? (query ? "Search results" : filters.location || filters.category || types.find((type) => type.value === filters.kind)?.label || "Explore nearby") : browseAll ? "All listings" : "Worth making plans for"}</h2>
+                {showHome && <p className="discovery-eyebrow">THE LOCAL EDIT</p>}
+                <h2 id="results-title">{resultsTitle}</h2>
               </div>
-              {hasSearch && <Link href="/#results" className="discovery-clear">Clear search <span aria-hidden="true">×</span></Link>}
+              {hasSearch && <Link href="/?all=1#results" className="discovery-clear">Clear search <span aria-hidden="true">×</span></Link>}
+              {showHome && items.length > visibleListings.length && <Link className="discovery-clear home-browse-link" href="/?all=1#results">Browse all listings <span aria-hidden="true">→</span></Link>}
             </div>
+            <nav className="discovery-types" aria-label="Browse by listing type">
+              {types.map(({label, value: kind, mark, color}) => <Link className={filters.kind === kind ? "discovery-type-active" : undefined} key={kind} href={`/?kind=${kind}#results`}><span className={`discovery-type-icon ${color}`} aria-hidden="true">{mark}</span><strong>{label}</strong><span className="discovery-type-arrow" aria-hidden="true">→</span></Link>)}
+            </nav>
             <details className="discovery-filters" open={hasSearch && Object.values(filters).some(Boolean)}>
               <summary>Filter by location, age, price & more</summary>
               <form action="/#results">
                 {query && <input type="hidden" name="q" value={query} />}
                 {filters.kind && <input type="hidden" name="kind" value={filters.kind} />}
+                {browseAll && <input type="hidden" name="all" value="1" />}
                 <label>Location<select name="location" defaultValue={filters.location}><option value="">Any location</option>{locations.map((location) => <option key={location}>{location}</option>)}</select></label>
                 <label>Category<select name="category" defaultValue={filters.category}><option value="">Any category</option>{categories.map((category) => <option key={category}>{category}</option>)}</select></label>
                 <label>Age<input type="number" name="age" defaultValue={filters.age} min={0} max={18} placeholder="Any age" /></label>
@@ -157,13 +214,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
             {items.length === 0 && <div className="discovery-empty"><h3>No listings matched</h3><p>Try another neighborhood, a different date, or a wider age range.</p>{fallback.length > 0 && <p><strong>Other ideas nearby</strong></p>}</div>}
             <div className="discovery-grid">{visibleListings.map((listing) => <ListingCard key={listing.slug} listing={listing} />)}</div>
             {source === "supabase" && <SemanticIdeas query={query} filters={filters} />}
-            {showSpotlights && items.length > visibleListings.length && <Link className="discovery-all" href="/?all=1#results">Browse all listings <span aria-hidden="true">→</span></Link>}
           </section>
           <section className="discovery-neighborhoods" aria-labelledby="neighborhood-title">
             <h2 id="neighborhood-title">Explore by neighborhood</h2>
-            <div>{locations.map((location) => <Link key={location} href={`/?location=${encodeURIComponent(location)}#results`}>{location} <span aria-hidden="true">→</span></Link>)}<Link href="/explore-map">Explore the map <span aria-hidden="true">↗</span></Link></div>
+            <div>{locations.map((location) => <Link key={location} href={`/?location=${encodeURIComponent(location)}#results`}>{location} <span aria-hidden="true">→</span></Link>)}<Link href="/explore-map">Explore the map <span aria-hidden="true">→</span></Link></div>
           </section>
-          {showSpotlights && businesses.length > 0 && (
+          {showHome && businesses.length > 0 && (
             <section className="discovery-businesses" aria-labelledby="businesses-title">
               <div className="discovery-results-heading">
                 <h2 id="businesses-title">Meet your local makers</h2>
@@ -172,8 +228,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
               <div className="discovery-business-grid">
                 {businesses.slice(0, 3).map((business) => (
                   <Link key={business.slug} href={`/businesses/${business.slug}`} className="discovery-business">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={catalogImage(business.image)} alt="" loading="lazy" />
+                    <span className="home-business-mark" aria-hidden="true">✳︎</span>
                     <div><p>{business.location}</p><h3>{business.name}</h3></div>
                     <span aria-hidden="true">→</span>
                   </Link>
@@ -181,20 +236,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
               </div>
             </section>
           )}
-          {showSpotlights && (
-            <section className="discovery-planning" aria-labelledby="planning-title">
-              <div className="discovery-planning-copy">
-                <h2 id="planning-title">Give good ideas a place to go.</h2>
-                <p>Save your finds, plan the weekend, or share a wishlist that mixes gifts and experiences.</p>
-                <div><Link href="/family">Plan with my family <span aria-hidden="true">→</span></Link><Link href="/registries/examples">Browse registry ideas</Link></div>
-              </div>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/discovery-planning.webp" width={1000} height={667} alt="A family planning together at their kitchen table" loading="lazy" />
-            </section>
-          )}
         </div>
       </main>
-      <footer className="discovery-footer"><div className="discovery-width"><strong>Actkidvities Reimagined</strong><p>Competition demo · Fictional listings and businesses{source === "supabase" ? " · Catalog by Supabase" : ""}</p></div></footer>
+      <footer className="discovery-footer"><div className="home-shell"><strong>Actkidvities Reimagined</strong><p>Competition demo · Fictional listings and businesses{source === "supabase" ? " · Catalog by Supabase" : ""}</p></div></footer>
     </div>
   );
 }
