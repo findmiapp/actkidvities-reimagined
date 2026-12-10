@@ -111,7 +111,9 @@ export async function createOrEditRegistry(form: FormData) {
   const result = registry
     ? await query.update(row).eq("id", registry).eq("owner_id", context.user.id).select("id").maybeSingle()
     : await query.insert({ ...row, owner_id: context.user.id }).select("id").single();
-  go(result.data ? "/registries?registry=" + result.data.id : "/registries", result.error || !result.data ? "error" : "saved");
+  const pending = slugValue(form, "listing");
+  const destination = result.data ? "/registries?registry=" + result.data.id + (pending ? "&listing=" + pending : "") : "/registries";
+  go(destination, result.error || !result.data ? "error" : "saved");
 }
 
 export async function changeRegistryItem(form: FormData) {

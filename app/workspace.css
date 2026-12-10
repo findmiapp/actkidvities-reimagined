@@ -37,3 +37,7 @@
 .ak-workspace-list small { display:block }
 .ak-workspace > footer { padding:20px 24px; border-top:1px solid #deded1; color:#416054; text-align:center; font-size:13px }
 @media (max-width:680px) { .ak-workspace-grid { grid-template-columns:1fr } .ak-workspace-header > div { padding:12px 16px; } .ak-workspace-header nav { column-gap:14px } .ak-workspace > main { padding:16px 16px 36px } }
+
+.ak-share{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin:10px 0}
+.ak-share span{font-size:.85rem;color:#526054}
+.ak-share input{max-width:100%;width:100%;min-height:38px}

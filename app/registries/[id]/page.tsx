@@ -1,3 +1,4 @@
+import { cache } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { familyClient } from "@/lib/family";
@@ -5,14 +6,36 @@ import { Workspace } from "../../workspace-ui";
 
 export const dynamic = "force-dynamic";
 
+type SharedRegistryData = {
+  title: string;
+  kind: string;
+  items: { listing_slug: string; listing_title: string; kind: string }[];
+};
+
+const readPublicRegistry = cache(async (id: string): Promise<SharedRegistryData | null> => {
+  if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(id)) return null;
+  const client = await familyClient();
+  if (!client) return null;
+  const { data } = await client.rpc("read_shared_registry", { requested_id: id });
+  return data as SharedRegistryData | null;
+});
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const registry = await readPublicRegistry(id);
+  const title = registry ? `${registry.title} | Actkidvities Reimagined` : "Registry unavailable";
+  return {
+    title,
+    robots: { index: false, follow: false },
+    ...(registry ? { alternates: { canonical: "/registries/" + id } } : {}),
+  };
+}
+
 export default async function SharedRegistry({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  if (!/^[a-f0-9-]{36}$/.test(id)) notFound();
-  const client = await familyClient();
-  if (!client) notFound();
-  const { data: registry } = await client.from("registries").select("title,kind").eq("id", id).eq("is_public", true).maybeSingle();
+  const registry = await readPublicRegistry(id);
   if (!registry) notFound();
-  const { data: entries } = await client.from("registry_items").select("listing_slug,listing_title,kind").eq("registry_id", id);
+  const entries = registry.items;
   return <Workspace active="registries" title={registry.title} intro={registry.kind + " · Shared demo registry"}>
     <section className="ak-panel">
       <h2>On the wishlist</h2>

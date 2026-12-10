@@ -3,6 +3,7 @@ import { changeRegistryItem, createOrEditRegistry } from "../family-actions";
 import { DemoAccess, Status, Workspace } from "../workspace-ui";
 import { familyConfigured, familyContext } from "@/lib/family";
 import { listings } from "@/lib/discovery";
+import ShareRegistry from "./share-registry";
 
 export const dynamic = "force-dynamic";
 const registryTypes = ["Birthday", "Holiday", "General wishlist", "Baby registry", "Educational wishlist", "Experience wishlist"];
@@ -29,7 +30,7 @@ export default async function RegistriesPage({ searchParams }: {
         {current && <section className="ak-panel">
           <h2>{current.title}</h2>
           <p>{current.kind} · {current.is_public ? "Shareable" : "Private"}</p>
-          {current.is_public && <Link href={"/registries/" + current.id}>Open shareable registry →</Link>}
+          {current.is_public && <ShareRegistry id={current.id}/>}
           {!!existing?.data?.length && <ul className="ak-workspace-list">{existing.data.map((item) => <li key={item.listing_slug}>
             <Link href={"/listing/" + item.listing_slug}>{item.listing_title}</Link>
             <small>{item.kind}</small>
@@ -62,9 +63,10 @@ export default async function RegistriesPage({ searchParams }: {
         <section className="ak-panel ak-feature">
           <h2>Create a registry</h2>
           <form action={createOrEditRegistry}>
+            {pendingListing && <input type="hidden" name="listing" value={pendingListing}/>}
             <label>Name<input name="title" placeholder="A winter of adventures" maxLength={80} required/></label>
             <label>Type<select name="kind">{registryTypes.map((kind) => <option key={kind}>{kind}</option>)}</select></label>
-            <label>Visibility<select name="visibility"><option value="private">Private</option><option value="public">Anyone with the link</option></select></label>
+            <label>Visibility<select name="visibility"><option value="private">Private</option><option value="public">Public and shareable</option></select></label>
             <button>Create registry</button>
           </form>
         </section>
@@ -74,7 +76,7 @@ export default async function RegistriesPage({ searchParams }: {
             <input type="hidden" name="registry" value={current.id}/>
             <label>Name<input name="title" maxLength={80} defaultValue={current.title} required/></label>
             <label>Type<select name="kind" defaultValue={current.kind}>{registryTypes.map((kind) => <option key={kind}>{kind}</option>)}</select></label>
-            <label>Visibility<select name="visibility" defaultValue={current.is_public ? "public" : "private"}><option value="private">Private</option><option value="public">Anyone with the link</option></select></label>
+            <label>Visibility<select name="visibility" defaultValue={current.is_public ? "public" : "private"}><option value="private">Private</option><option value="public">Public and shareable</option></select></label>
             <button>Save changes</button>
           </form>
         </section>}
