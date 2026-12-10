@@ -1,10 +1,17 @@
+import { createHash } from "node:crypto";
 import Link from "next/link";
-import { publishOffering } from "../family-actions";
+import { publishOffering, saveDemoStorefront } from "../family-actions";
+import { businessBySlug } from "@/lib/discovery";
 import { DemoAccess, Status, Workspace } from "../workspace-ui";
 import { discoveryWriter, familyConfigured, familyContext, studioConfigured } from "@/lib/family";
 
 export const dynamic = "force-dynamic";
 const neighborhoods = ["Brooklyn", "Staten Island", "Manhattan", "Jersey City", "Hoboken", "Bayonne"];
+const storefronts = [
+  { value: "maker", name: "Paper Moon Makers" },
+  { value: "outdoors", name: "Little Trail Collective" },
+  { value: "music", name: "Bright Note Studio" },
+];
 
 type ManagedOffering = {
   slug: string;
@@ -29,7 +36,12 @@ export default async function StudioPage({ searchParams }: { searchParams: Promi
   const [{ status }, context] = await Promise.all([searchParams, familyContext()]);
   const actor = context?.user;
   const mayPublish = actor?.is_anonymous || actor?.app_metadata.competition_demo === true;
-  const offering = actor && mayPublish ? await managedOffering(actor.id) : undefined;
+  const eligibleActor = actor && mayPublish && studioConfigured ? actor : null;
+  const bridgeToken = process.env.DISCOVERY_BRIDGE_TOKEN;
+  const [offering, storefront] = eligibleActor && bridgeToken ? await Promise.all([
+    managedOffering(eligibleActor.id),
+    businessBySlug("studio-shop-" + createHash("sha256").update(bridgeToken + "/storefront/" + eligibleActor.id).digest("hex").slice(0, 20)),
+  ]) : [];
 
   return <Workspace active="studio" title="The business studio" intro="Publish a fictional offering and see it appear in public discovery.">
     <Status value={status}/>
@@ -59,6 +71,19 @@ export default async function StudioPage({ searchParams }: { searchParams: Promi
         </section>}
       </div>
       <div>
+        {eligibleActor && <section className="ak-panel">
+          <h2>Your storefront</h2>
+          {storefront && <p><Link href={"/businesses/" + storefront.slug}>{storefront.name} →</Link></p>}
+          <form action={saveDemoStorefront}>
+            <label>Fictional business<select name="storefront" defaultValue={storefronts.find(({ name }) => name === storefront?.name)?.value ?? "maker"}>
+              {storefronts.map(({ value, name }) => <option key={value} value={value}>{name}</option>)}
+            </select></label>
+            <label>Business location<select name="storefrontLocation" defaultValue={storefront?.location ?? "Brooklyn"}>
+              {neighborhoods.map((name) => <option key={name}>{name}</option>)}
+            </select></label>
+            <button>{storefront ? "Update storefront" : "Publish storefront"}</button>
+          </form>
+        </section>}
         <section className="ak-panel">
           <h2>Membership</h2>
           <p>Illustrative pricing. Checkout is disabled for this demo.</p>

@@ -162,3 +162,25 @@ export async function publishOffering(form: FormData) {
   revalidatePath("/listing/" + slug);
   go(published ? "/studio?listing=" + slug : "/studio", "saved");
 }
+
+export async function saveDemoStorefront(form: FormData) {
+  const [family, discovery] = await Promise.all([familyContext(), Promise.resolve(discoveryWriter())]);
+  const actor = family?.user;
+  const mayPublish = actor?.is_anonymous || actor?.app_metadata.competition_demo === true;
+  if (!actor || !mayPublish || !discovery) return go("/studio", "unavailable");
+  const template = value(form, "storefront");
+  const location = value(form, "storefrontLocation");
+  if (!["maker", "outdoors", "music"].includes(template) || !neighborhoods.includes(location)) {
+    return go("/studio", "error");
+  }
+  const { data: slug, error } = await discovery.rpc("save_demo_storefront", {
+    bridge_token: process.env.DISCOVERY_BRIDGE_TOKEN!,
+    owner: actor.id,
+    storefront_template: template,
+    storefront_location: location,
+  });
+  if (error || typeof slug !== "string") return go("/studio", "error");
+  revalidatePath("/businesses");
+  revalidatePath("/businesses/" + slug);
+  go("/studio", "saved");
+}
