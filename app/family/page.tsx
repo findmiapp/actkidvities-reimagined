@@ -3,6 +3,7 @@ import { addChild, saveListing, saveProfile } from "../family-actions";
 import { DemoAccess, Status, Workspace } from "../workspace-ui";
 import { familyConfigured, familyContext } from "@/lib/family";
 import { listingBySlug } from "@/lib/discovery";
+import FamilyRecommendations from "./recommendations";
 
 export const dynamic = "force-dynamic";
 
@@ -91,6 +92,11 @@ export default async function FamilyPage({ searchParams }: {
           </section>
         </div>
       </div>
+      <FamilyRecommendations
+        ages={records?.[1].data?.map((child) => child.age) ?? []}
+        neighborhood={records?.[0].data?.neighborhood}
+        saved={items.map((item) => item.listing_slug)}
+      />
     </>}
   </Workspace>;
 }
