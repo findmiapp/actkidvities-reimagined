@@ -79,6 +79,19 @@ const groups = [
   ]],
 ];
 
+const sampleReviews = [
+  "The clay houses were easy to make in stages. Taking a break halfway through helped our family finish a little village together.",
+  "The build-and-test rounds gave our older kid a challenge and our younger kid a way to help by sorting pieces.",
+  "The short trail left time to stop for tracks and leaves. We liked that the group waited at each marker.",
+  "The drills started slowly and built up to partner play. A first-time player could get comfortable before the group game.",
+  "The instructor let us try the shakers before joining in. It made the group rhythm feel approachable.",
+  "Shaping a small pizza kept the project manageable. The toppings table made it easy for everyone to make a different one.",
+  "The folded-napkin sketch was a good warm-up before drawing the first panel. We finished a three-panel story together.",
+  "An adult could hold the pieces while the kids assembled the box. The notes about where birds nest were a nice touch.",
+  "The shadow screen made even a simple paper shape feel theatrical. Seeing how it changed at different distances was the highlight.",
+  "The quiet corner made it easy to take a pause and return to the shared block area when we were ready.",
+];
+
 const kinds = ["Activity", "Event", "Experience", "Product", "Birthday"];
 const slug = (name) => name.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const result = { categories: [], businesses: [], business_locations: [], listings: [], reviews: [] };
@@ -107,7 +120,7 @@ for (const [i, [category, id, name, location, interests, setting, offerings]] of
     result.listings.push(listing);
     if (j === 0) {
       result.reviews.push({ id: `demo-review-${i + 1}`, listing_slug: listing.slug, attribution: `Fictional family ${i + 1}`,
-        body: "This sample review demonstrates how families can share feedback about a listing.", stars: 4 + (i % 2), is_demo: true });
+        body: sampleReviews[i], stars: 4 + (i % 2), is_demo: true });
     }
   }
 }

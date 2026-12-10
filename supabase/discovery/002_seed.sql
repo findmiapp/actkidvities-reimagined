@@ -1665,7 +1665,7 @@ select id, listing_slug, attribution, body, stars, is_demo from jsonb_populate_r
     "id": "demo-review-1",
     "listing_slug": "make-a-mini-clay-village",
     "attribution": "Fictional family 1",
-    "body": "This sample review demonstrates how families can share feedback about a listing.",
+    "body": "The clay houses were easy to make in stages. Taking a break halfway through helped our family finish a little village together.",
     "stars": 4,
     "is_demo": true
   },
@@ -1673,7 +1673,7 @@ select id, listing_slug, attribution, body, stars, is_demo from jsonb_populate_r
     "id": "demo-review-2",
     "listing_slug": "lego-bridge-builders",
     "attribution": "Fictional family 2",
-    "body": "This sample review demonstrates how families can share feedback about a listing.",
+    "body": "The build-and-test rounds gave our older kid a challenge and our younger kid a way to help by sorting pieces.",
     "stars": 5,
     "is_demo": true
   },
@@ -1681,7 +1681,7 @@ select id, listing_slug, attribution, body, stars, is_demo from jsonb_populate_r
     "id": "demo-review-3",
     "listing_slug": "trail-detectives",
     "attribution": "Fictional family 3",
-    "body": "This sample review demonstrates how families can share feedback about a listing.",
+    "body": "The short trail left time to stop for tracks and leaves. We liked that the group waited at each marker.",
     "stars": 4,
     "is_demo": true
   },
@@ -1689,7 +1689,7 @@ select id, listing_slug, attribution, body, stars, is_demo from jsonb_populate_r
     "id": "demo-review-4",
     "listing_slug": "first-touch-soccer",
     "attribution": "Fictional family 4",
-    "body": "This sample review demonstrates how families can share feedback about a listing.",
+    "body": "The drills started slowly and built up to partner play. A first-time player could get comfortable before the group game.",
     "stars": 5,
     "is_demo": true
   },
@@ -1697,7 +1697,7 @@ select id, listing_slug, attribution, body, stars, is_demo from jsonb_populate_r
     "id": "demo-review-5",
     "listing_slug": "little-rhythm-lab",
     "attribution": "Fictional family 5",
-    "body": "This sample review demonstrates how families can share feedback about a listing.",
+    "body": "The instructor let us try the shakers before joining in. It made the group rhythm feel approachable.",
     "stars": 4,
     "is_demo": true
   },
@@ -1705,7 +1705,7 @@ select id, listing_slug, attribution, body, stars, is_demo from jsonb_populate_r
     "id": "demo-review-6",
     "listing_slug": "pizza-dough-play",
     "attribution": "Fictional family 6",
-    "body": "This sample review demonstrates how families can share feedback about a listing.",
+    "body": "Shaping a small pizza kept the project manageable. The toppings table made it easy for everyone to make a different one.",
     "stars": 5,
     "is_demo": true
   },
@@ -1713,7 +1713,7 @@ select id, listing_slug, attribution, body, stars, is_demo from jsonb_populate_r
     "id": "demo-review-7",
     "listing_slug": "draw-your-first-comic",
     "attribution": "Fictional family 7",
-    "body": "This sample review demonstrates how families can share feedback about a listing.",
+    "body": "The folded-napkin sketch was a good warm-up before drawing the first panel. We finished a three-panel story together.",
     "stars": 4,
     "is_demo": true
   },
@@ -1721,7 +1721,7 @@ select id, listing_slug, attribution, body, stars, is_demo from jsonb_populate_r
     "id": "demo-review-8",
     "listing_slug": "birdhouse-builders",
     "attribution": "Fictional family 8",
-    "body": "This sample review demonstrates how families can share feedback about a listing.",
+    "body": "An adult could hold the pieces while the kids assembled the box. The notes about where birds nest were a nice touch.",
     "stars": 5,
     "is_demo": true
   },
@@ -1729,7 +1729,7 @@ select id, listing_slug, attribution, body, stars, is_demo from jsonb_populate_r
     "id": "demo-review-9",
     "listing_slug": "make-a-shadow-puppet",
     "attribution": "Fictional family 9",
-    "body": "This sample review demonstrates how families can share feedback about a listing.",
+    "body": "The shadow screen made even a simple paper shape feel theatrical. Seeing how it changed at different distances was the highlight.",
     "stars": 4,
     "is_demo": true
   },
@@ -1737,7 +1737,7 @@ select id, listing_slug, attribution, body, stars, is_demo from jsonb_populate_r
     "id": "demo-review-10",
     "listing_slug": "soft-start-play-club",
     "attribution": "Fictional family 10",
-    "body": "This sample review demonstrates how families can share feedback about a listing.",
+    "body": "The quiet corner made it easy to take a pause and return to the shared block area when we were ready.",
     "stars": 5,
     "is_demo": true
   }
