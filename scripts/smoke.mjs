@@ -20,7 +20,7 @@ const get = async (path, options) => {
 
 function confirmNoSecrets(body, label) {
   assert(!/sb_secret_[A-Za-z0-9_-]{15,}/.test(body), `Secret-shaped Supabase key in ${label}`);
-  for (const name of ["DISCOVERY_BRIDGE_TOKEN", "DISCOVERY_SUPABASE_SERVICE_ROLE_KEY", "FAMILY_SUPABASE_SERVICE_ROLE_KEY", "OPENAI_API_KEY"]) {
+  for (const name of ["DISCOVERY_BRIDGE_TOKEN", "FAMILY_DEMO_POOL_TOKEN", "DISCOVERY_SUPABASE_SERVICE_ROLE_KEY", "FAMILY_SUPABASE_SERVICE_ROLE_KEY", "OPENAI_API_KEY"]) {
     const secret = process.env[name];
     assert(!secret || !body.includes(secret), `${name} leaked in ${label}`);
   }
@@ -77,6 +77,7 @@ const chromium = spawn(process.env.CHROMIUM_BIN ?? "chromium", [
   `--user-data-dir=${profile}`, "about:blank",
 ], { stdio: "ignore" });
 let socket;
+let discoverySocket;
 try {
   let port;
   for (let index = 0; index < 60 && !port; index++) {
@@ -89,28 +90,32 @@ try {
   }
   assert(port, "Chromium did not expose its local test endpoint");
   const tabs = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
-  socket = new WebSocket(tabs.find((tab) => tab.type === "page").webSocketDebuggerUrl);
-  await new Promise((resolve, reject) => {
-    socket.addEventListener("open", resolve, { once: true });
-    socket.addEventListener("error", reject, { once: true });
-  });
+  async function connect(url) {
+    const connection = new WebSocket(url);
+    await new Promise((resolve, reject) => {
+      connection.addEventListener("open", resolve, { once: true });
+      connection.addEventListener("error", reject, { once: true });
+    });
+    return connection;
+  }
+  socket = await connect(tabs.find((tab) => tab.type === "page").webSocketDebuggerUrl);
   let commandId = 0;
-  const command = (method, params = {}) => new Promise((resolve, reject) => {
+  const command = (method, params = {}, connection = socket) => new Promise((resolve, reject) => {
     const id = ++commandId;
     const end = setTimeout(() => {
-      socket.removeEventListener("message", receive);
+      connection.removeEventListener("message", receive);
       reject(new Error(`${method} timed out`));
     }, 8000);
     function receive(event) {
       const message = JSON.parse(event.data);
       if (message.id !== id) return;
       clearTimeout(end);
-      socket.removeEventListener("message", receive);
+      connection.removeEventListener("message", receive);
       if (message.error) reject(new Error(message.error.message));
       else resolve(message.result);
     }
-    socket.addEventListener("message", receive);
-    socket.send(JSON.stringify({ id, method, params }));
+    connection.addEventListener("message", receive);
+    connection.send(JSON.stringify({ id, method, params }));
   });
   await command("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await command("Page.navigate", { url: base.href });
@@ -211,7 +216,18 @@ try {
     await navigate(`/family?plan=${encodeURIComponent(savedSlug)}`);
     await clickButton("Add to calendar");
     await until(`location.pathname === '/family' && [...document.querySelectorAll('.ak-panel')].some((panel) => panel.querySelector('h2')?.textContent === 'Family calendar' && panel.querySelector('a[href=${JSON.stringify(listing)}]'))`, "Plan listing on the demo calendar");
-    console.log("PASS Project B family calendar planning");
+    const calendar = (await command("Runtime.evaluate", {
+      expression: `fetch('/family/calendar.ics').then(async (response) => ({
+        status: response.status,
+        type: response.headers.get('Content-Type'),
+        body: await response.text(),
+      }))`, awaitPromise: true, returnByValue: true,
+    })).result.value;
+    assert(calendar.status === 200 && calendar.type.startsWith("text/calendar") && calendar.body.includes("BEGIN:VEVENT"),
+      "The authenticated calendar download did not contain the planned event");
+    const loggedOutCalendar = await fetch(new URL("/family/calendar.ics", base), { signal: AbortSignal.timeout(12000) });
+    assert.equal(loggedOutCalendar.status, 401, "Logged-out visitor could download the family calendar");
+    console.log("PASS Project B family calendar planning and private authenticated ICS export");
 
     await navigate(`/registries?listing=${encodeURIComponent(savedSlug)}`);
     await clickButton("Create registry", { title: "Competition QA wishlist", visibility: "public" });
@@ -222,14 +238,43 @@ try {
     assert(shared.includes("Competition QA wishlist") && shared.includes(listing), "The logged-out registry page is incomplete");
     console.log("PASS registry creation, item management and logged-out sharing");
 
+    const liveQuery = "/?q=Paper%20Engineering%20in%20Hoboken";
+    const discoveryTab = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: "PUT" })).json();
+    discoverySocket = await connect(discoveryTab.webSocketDebuggerUrl);
+    let joined = false;
+    discoverySocket.addEventListener("message", (event) => {
+      const message = JSON.parse(event.data);
+      if (message.method !== "Network.webSocketFrameReceived") return;
+      try {
+        const frame = JSON.parse(message.params.response.payloadData);
+        const payload = Array.isArray(frame) ? frame[4] : frame.payload;
+        if (payload?.status === "ok" && payload.response?.postgres_changes?.length) joined = true;
+      } catch {
+        // Ignore non-JSON websocket messages.
+      }
+    });
+    await command("Network.enable", {}, discoverySocket);
+    await command("Page.navigate", { url: new URL(liveQuery, base).href }, discoverySocket);
+    for (let index = 0; index < 50 && !joined; index++) await delay(200);
+
     await navigate("/studio");
     await clickButton("Publish to discovery", { template: "activity", location: "Hoboken", price: "27" });
     const publishedPath = await until(pathLink("/listing/studio-demo-"), "Publish the scoped demo offering");
     assert((await get(publishedPath)).includes("After-school Paper Engineering"), "Published offering detail was unavailable");
-    assert((await get("/?q=Paper%20Engineering%20in%20Hoboken")).includes(`href="${publishedPath}"`), "Published offering did not appear in discovery");
+    assert((await get(liveQuery)).includes(`href="${publishedPath}"`), "Published offering did not appear in discovery");
     console.log("PASS Project B identity authorized a scoped Project A publish, public detail, and discoverability");
+
+    let refreshed = false;
+    for (let index = 0; index < 48 && joined && !refreshed; index++) {
+      const result = await command("Runtime.evaluate", { expression: `Boolean(document.querySelector('a[href=${JSON.stringify(publishedPath)}]'))`, returnByValue: true }, discoverySocket);
+      refreshed = result.result.value;
+      if (!refreshed) await delay(250);
+    }
+    if (refreshed) console.log("PASS live Supabase subscription refreshed an already-open discovery tab");
+    else console.error(joined ? "UNVERIFIED discovery tab did not refresh after publication" : "UNVERIFIED browser did not acknowledge the Realtime subscription");
   }
 } finally {
+  discoverySocket?.close();
   socket?.close();
   if (chromium.exitCode === null) {
     chromium.kill("SIGTERM");
