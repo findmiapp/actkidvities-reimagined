@@ -1,0 +1,13 @@
+.actions { margin: 0 0 24px; }
+.actions a { display: inline-block; padding: 11px 15px; border-radius: 8px; color: #fffdf4; background: #103c2d; font-weight: 750; text-decoration: none; }
+.actions a:hover { background: #225746; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.example { padding: clamp(17px, 3vw, 28px); background: #fffdf6; border: 1px solid #deded1; border-radius: 12px; }
+.example h2 { margin: 7px 0; font: 800 clamp(24px, 4vw, 34px)/1.1 Manrope, system-ui, sans-serif; letter-spacing: -.045em; }
+.example p { color: #526054; line-height: 1.5; margin: 0 0 15px; }
+.example .kind { margin: 0; color: #3e624e; font-weight: 750; font-size: .85rem; }
+.example ul { list-style: none; padding: 0; margin: 0; }
+.example li { display: flex; gap: 7px 14px; flex-wrap: wrap; justify-content: space-between; align-items: baseline; padding: 9px 0; border-top: 1px solid #deded1; }
+.example li a { font-weight: 750; text-underline-offset: 3px; }
+.example li span { color: #526054; font-size: .85rem; }
+@media (max-width: 660px) { .grid { grid-template-columns: 1fr; } }
