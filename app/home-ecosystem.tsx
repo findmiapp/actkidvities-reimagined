@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { cache } from "react";
 import { ArrowRight, CalendarDays, Gift, MapPin, Store, Bookmark, Sparkles } from "lucide-react";
@@ -77,7 +76,7 @@ export async function RegistryPreview() {
       <ul>
         {registryItems.map((item) => <li key={item.slug}>
           <Link href={`/listing/${item.slug}`}>
-            <Image src={listingImage(item.image)} alt="" width={52} height={42} />
+            <img src={listingImage(item.image)} alt="" width={52} height={42} loading="eager" />
             <span><strong>{item.title}</strong><small>{item.kind} · {item.location}</small></span>
             <span className={style.price}>{listingPrice(item.price)}</span>
             <ArrowRight size={14} aria-hidden />
