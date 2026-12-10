@@ -155,7 +155,7 @@ a { color: inherit; }
 .editorial-home .discovery-studio:hover { background: #ebdb9b; }
 .home-intro { display: grid; grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr); align-items: center; gap: clamp(24px, 5vw, 76px); padding-block: clamp(38px, 6vw, 82px); }
 .home-intro h1 { color: var(--forest); font: 400 clamp(62px, 7.3vw, 106px)/.79 "Instrument Serif", Georgia, serif; letter-spacing: -.045em; margin: 0; }
-.home-intro h1 em { display: block; margin-top: .12em; font-weight: 400; color: #477653; }
+.home-intro h1 em { display: block; margin-top: .14em; font-size: .81em; font-weight: 400; color: #477653; }
 .home-intro-copy > p { font-size: clamp(15px, 1.6vw, 20px); color: #485c4b; line-height: 1.5; max-width: 460px; margin: 24px 0 26px; }
 .home-journeys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; border-top: 1px solid #d9ded1; padding-top: 15px; }
 .home-journeys a { display: grid; justify-items: start; align-content: start; gap: 5px; border-radius: 8px; width: 100%; }
@@ -212,6 +212,7 @@ a { color: inherit; }
   .editorial-home .discovery-header-inner { min-height: 0; }
   .home-intro { grid-template-columns: minmax(0, 1fr); gap: 22px; padding-block: 26px; }
   .home-intro h1 { font-size: clamp(52px, 12.4vw, 82px); }
+  .home-intro h1 em { font-size: .93em; }
   .home-intro-copy > p { margin: 17px 0; }
   .home-journeys { gap: 8px; padding-top: 12px; }
   .home-journeys a > span { width: 28px; height: 28px; }

@@ -52,13 +52,13 @@ function catalogImage(image: string) {
   return catalogImages.has(image) ? image : "/catalog/play.webp";
 }
 
-function ListingCard({ listing }: { listing: Listing }) {
+function ListingCard({ listing, eager }: { listing: Listing; eager: boolean }) {
   return (
     <article className="discovery-card">
       <div className="discovery-card-media">
         <Link href={`/listing/${listing.slug}`} aria-label={`View ${listing.title}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={catalogImage(listing.image)} alt="" loading="lazy" />
+          <img src={catalogImage(listing.image)} alt="" loading={eager ? "eager" : "lazy"} />
         </Link>
         <span className="discovery-card-type">{listing.kind}</span>
         <Link className="discovery-heart" href={`/family?save=${encodeURIComponent(listing.slug)}`} aria-label={`Save ${listing.title}`}>♡</Link>
@@ -212,7 +212,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
             {criteria.length > 0 && <ul className="discovery-criteria" aria-label="Interpreted search criteria">{criteria.map((criterion, index) => <li key={`${criterion}-${index}`}>{criterion}</li>)}</ul>}
             {hasSearch && <p className="discovery-result-count">{items.length} {items.length === 1 ? "result" : "results"}{query && <> for “{query}”</>}</p>}
             {items.length === 0 && <div className="discovery-empty"><h3>No listings matched</h3><p>Try another neighborhood, a different date, or a wider age range.</p>{fallback.length > 0 && <p><strong>Other ideas nearby</strong></p>}</div>}
-            <div className="discovery-grid">{visibleListings.map((listing) => <ListingCard key={listing.slug} listing={listing} />)}</div>
+            <div className="discovery-grid">{visibleListings.map((listing) => <ListingCard key={listing.slug} listing={listing} eager={showHome} />)}</div>
             {source === "supabase" && <SemanticIdeas query={query} filters={filters} />}
           </section>
           <section className="discovery-neighborhoods" aria-labelledby="neighborhood-title">
