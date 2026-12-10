@@ -1,0 +1,39 @@
+.ak-workspace { background:#f8f7f1; color:#13271e; min-height:100dvh; font-family:"DM Sans",Arial,sans-serif }
+.ak-workspace-header { border-bottom:1px solid #deded1; background:#fff }
+.ak-workspace-header > div { max-width:1200px; margin:auto; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:18px; padding:18px 24px }
+.ak-workspace a { color:#174a36 }
+.ak-workspace a:hover { text-decoration:underline }
+.ak-workspace-brand { font-weight:900; letter-spacing:-.06em; font-size:26px; text-decoration:none }
+.ak-workspace-brand span { color:#a06027 }
+.ak-workspace-header nav { display:flex; flex-wrap:wrap; align-items:center; gap:6px 24px; font-weight:700; font-size:14px }
+.ak-workspace-header nav a { text-decoration:none; padding:6px 0 }
+.ak-workspace-header nav a[aria-current] { border-bottom:2px solid }
+.ak-workspace > main { max-width:1200px; margin:auto; padding:28px 24px 60px; min-height:70vh }
+.ak-workspace-hero { padding:clamp(28px,5vw,64px); background:#0f3d2e; color:#fff; margin-bottom:24px; border-radius:12px }
+.ak-workspace-hero h1 { margin:0; font-size:clamp(40px,7vw,86px); line-height:.96; letter-spacing:-.08em; font-weight:850 }
+.ak-workspace-hero p { margin:18px 0 0; color:#ecf1e9; font-size:17px; max-width:44ch; line-height:1.6 }
+.ak-workspace h2 { margin:0 0 12px; font-size:clamp(24px,4vw,32px); letter-spacing:-.05em; line-height:1.1 }
+.ak-workspace h3 { margin:12px 0 6px; font-size:19px; line-height:1.2 }
+.ak-workspace p { line-height:1.55 }
+.ak-workspace small { font-size:13px; color:#416054 }
+.ak-workspace button { display:inline-flex; justify-content:center; align-items:center; background:#0f3d2e; color:white; border:1px solid #0f3d2e; padding:10px 16px; border-radius:5px; font-weight:750; font-family:inherit; min-height:44px; cursor:pointer }
+.ak-workspace button:hover { background:#1e5c47 }
+.ak-workspace button.ak-secondary { color:#143c30; background:#fff }
+.ak-workspace :is(input,select) { background:white; color:#13271e; border:1px solid #b2bcb5; border-radius:5px; display:block; padding:9px 11px; min-height:42px; width:100%; font:inherit; box-sizing:border-box }
+.ak-workspace label { font-size:14px; font-weight:700; display:grid; gap:6px }
+.ak-workspace form { display:grid; gap:12px; margin-top:16px; align-items:end }
+.ak-workspace form.ak-inline { display:flex; align-items:flex-end; flex-wrap:wrap }
+.ak-workspace form.ak-inline label { flex:1 1 140px }
+.ak-workspace-grid { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); align-items:start; gap:16px }
+.ak-workspace-stack { display:grid; gap:16px }
+.ak-panel { border:1px solid #deded1; border-radius:8px; background:#fff; padding:clamp(16px,3vw,28px); margin:0 0 16px; min-width:0 }
+.ak-panel > :last-child { margin-bottom:0 }
+.ak-panel.ak-feature { background:#f9db60; border-color:#eacb55 }
+.ak-workspace-status { background:#dfd5f7; border-radius:5px; padding:10px 14px; margin:0 0 16px }
+.ak-workspace-list { padding:0; list-style:none; margin:0 }
+.ak-workspace-list > li { padding:12px 0; border-bottom:1px solid #deded1 }
+.ak-workspace-list > li:last-child { border:0 }
+.ak-workspace-list a { font-weight:750 }
+.ak-workspace-list small { display:block }
+.ak-workspace > footer { padding:20px 24px; border-top:1px solid #deded1; color:#416054; text-align:center; font-size:13px }
+@media (max-width:680px) { .ak-workspace-grid { grid-template-columns:1fr } .ak-workspace-header > div { padding:12px 16px; } .ak-workspace-header nav { column-gap:14px } .ak-workspace > main { padding:16px 16px 36px } }
