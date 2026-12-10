@@ -22,13 +22,22 @@ function value(params: Params, key: string) {
 
 function featuredListings(items: Listing[], count: number) {
   const categories = new Set<string>();
-  const featured = items.filter(({ category }) => {
+  const featured: Listing[] = [];
+
+  for (const { value: kind } of types) {
+    const match = items.find((item) => item.kind === kind && !categories.has(item.category));
+    if (!match) continue;
+    featured.push(match);
+    categories.add(match.category);
+  }
+
+  const extra = items.filter(({ category }) => {
     if (categories.has(category)) return false;
     categories.add(category);
     return true;
   });
-
-  return [...featured, ...items.filter((item) => !featured.includes(item))].slice(0, count);
+  const selected = new Set([...featured, ...extra]);
+  return [...selected, ...items.filter((item) => !selected.has(item))].slice(0, count);
 }
 
 function catalogImage(image: string) {
@@ -150,7 +159,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
           </section>
           <section className="discovery-neighborhoods" aria-labelledby="neighborhood-title">
             <h2 id="neighborhood-title">Explore by neighborhood</h2>
-            <div>{locations.map((location) => <Link key={location} href={`/?location=${encodeURIComponent(location)}#results`}>{location} <span aria-hidden="true">→</span></Link>)}</div>
+            <div>{locations.map((location) => <Link key={location} href={`/?location=${encodeURIComponent(location)}#results`}>{location} <span aria-hidden="true">→</span></Link>)}<Link href="/explore-map">Explore the map <span aria-hidden="true">↗</span></Link></div>
           </section>
           {showSpotlights && businesses.length > 0 && (
             <section className="discovery-businesses" aria-labelledby="businesses-title">
