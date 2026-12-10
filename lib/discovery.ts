@@ -323,3 +323,18 @@ export async function listingReviews(slug: string) {
   return await discoveryRequest<Review[]>(`reviews?select=attribution,body,stars&listing_slug=eq.${slug}&limit=5`)
     ?? catalog.reviews.filter((row) => row.listing_slug === slug);
 }
+
+interface BusinessLocation {
+  slug: string;
+  business_slug: string;
+  area: string;
+  venue: string;
+  latitude: number | null;
+  longitude: number | null;
+}
+
+export async function businessLocations() {
+  return await discoveryRequest<BusinessLocation[]>(
+    "business_locations?select=slug,business_slug,area,venue,latitude,longitude&order=area&limit=200",
+  ) ?? catalog.business_locations;
+}

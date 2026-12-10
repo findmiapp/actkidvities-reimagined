@@ -1,0 +1,49 @@
+.areas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 20px;
+}
+
+.areas a {
+  background-color: #f8f7f1;
+  border: 1px solid #c9d3c6;
+  border-radius: 4px;
+  color: #113b2e;
+  font-size: .9rem;
+  font-weight: 650;
+  padding: 8px 12px;
+}
+
+.areas a:hover { text-decoration: underline; }
+.areas a[aria-current="page"] { background: #113b2e; border-color: #113b2e; color: white; }
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2.3fr) minmax(250px, 1fr);
+  align-items: start;
+  gap: clamp(14px, 4vw, 36px);
+}
+
+.frame {
+  background: #cce6eb;
+  border: 1px solid #cedbd0;
+  border-radius: 4px;
+  display: block;
+  width: 100%;
+  height: clamp(300px, 50vw, 500px);
+}
+
+.credits { color: #4d6456; font-size: .78rem; margin-top: 8px; }
+.credits a { text-decoration: underline; }
+.storefronts h2 { color: #113b2e; font-family: Georgia, serif; font-size: 1.65rem; font-weight: 500; margin: 0 0 4px; }
+.storefronts p { color: #4d6456; font-size: .9rem; margin: 0 0 12px; }
+.storefronts ul { margin: 0 0 16px; max-height: 330px; overflow: auto; list-style: none; padding: 0; border-block: 1px solid #cedbd0; }
+.storefronts li + li { border-top: 1px solid #e1e6dc; }
+.storefronts li a { display: block; line-height: 1.3; padding: 8px 0; color: #113b2e; font-weight: 650; }
+.storefronts li a:hover { text-decoration: underline; }
+.storefronts li span { color: #4d6456; display: block; font-size: .8rem; font-weight: 400; }
+
+@media (max-width: 740px) {
+  .layout { grid-template-columns: 1fr; }
+}
