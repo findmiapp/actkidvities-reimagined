@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { discoveryWriter, familyClient, familyContext } from "@/lib/family";
 import { listingBySlug } from "@/lib/discovery";
+import { claimDemoSession } from "@/lib/demo-pool";
 
 const neighborhoods = ["Brooklyn", "Staten Island", "Manhattan", "Jersey City", "Hoboken", "Bayonne"];
 const registryTypes = ["Birthday", "Holiday", "General wishlist", "Baby registry", "Educational wishlist", "Experience wishlist"];
@@ -41,8 +42,13 @@ export async function startDemo(form: FormData) {
   const { data: { user } } = await client.auth.getUser();
   if (user) redirect(route);
   const { data, error } = await client.auth.signInAnonymously();
-  if (error || !data.user) go(route, "error");
-  redirect(route);
+  if (data.user && !error) redirect(route);
+  if (error?.code === "anonymous_provider_disabled") {
+    const seat = route.startsWith("/studio") ? "provider" : "family";
+    if (await claimDemoSession(client, seat)) redirect(route);
+    go(route, "unavailable");
+  }
+  go(route, "error");
 }
 
 export async function saveProfile(form: FormData) {
@@ -135,7 +141,9 @@ export async function changeRegistryItem(form: FormData) {
 
 export async function publishOffering(form: FormData) {
   const [family, discovery] = await Promise.all([familyContext(), Promise.resolve(discoveryWriter())]);
-  if (!family?.user || !family.user.is_anonymous || !discovery) return go("/studio", "unavailable");
+  const actor = family?.user;
+  const mayPublish = actor?.is_anonymous || actor?.app_metadata.competition_demo === true;
+  if (!actor || !mayPublish || !discovery) return go("/studio", "unavailable");
   const template = value(form, "template");
   const neighborhood = value(form, "location");
   const price = Number(value(form, "price"));
@@ -143,7 +151,7 @@ export async function publishOffering(form: FormData) {
   const published = value(form, "intent") !== "draft";
   const { data: slug, error } = await discovery.rpc("publish_demo_offering", {
     bridge_token: process.env.DISCOVERY_BRIDGE_TOKEN!,
-    owner: family.user.id,
+    owner: actor.id,
     offer_template: template,
     offer_location: neighborhood,
     offer_price: price,

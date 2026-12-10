@@ -51,6 +51,7 @@ export default async function FamilyPage({ searchParams }: {
         <div>
           <section className="ak-panel">
             <h2>Family calendar</h2>
+            {planned.length > 0 && <p><Link href="/family/calendar.ics" download>Download calendar</Link></p>}
             {planned.length ? <ul className="ak-workspace-list">{planned.map((item) => <li key={item.listing_slug}>
               <Link href={"/listing/" + item.listing_slug}>{item.listing_title}</Link>
               {item.planned_for && <small>{dateFormat.format(new Date(item.planned_for + "T00:00:00Z"))}</small>}
