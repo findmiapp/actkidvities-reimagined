@@ -11,6 +11,7 @@ const base = new URL(address);
 assert(["http:", "https:"].includes(base.protocol), "Expected an HTTP(S) URL");
 const allowFixture = process.argv.includes("--allow-fixture");
 const exerciseDemo = process.argv.includes("--exercise-demo");
+const homeHeadline = "Everything childhood";
 const get = async (path, options) => {
   const response = await fetch(new URL(path, base), { signal: AbortSignal.timeout(12000), ...options });
   assert.equal(response.status, 200, `${path} returned HTTP ${response.status}`);
@@ -35,7 +36,7 @@ function confirmNoSecrets(body, label) {
 }
 
 const home = await get("/");
-assert(home.includes("Good days"), "Missing discovery headline");
+assert(home.includes(homeHeadline), "Missing editorial homepage headline");
 if (!allowFixture) assert(home.includes("Catalog by Supabase"), "Page did not confirm the live catalog");
 confirmNoSecrets(home, "homepage");
 console.log("PASS homepage, public access, catalog source");
@@ -117,6 +118,19 @@ try {
     connection.addEventListener("message", receive);
     connection.send(JSON.stringify({ id, method, params }));
   });
+  const evaluate = async (expression) => (await command("Runtime.evaluate", {
+    expression, returnByValue: true,
+  })).result.value;
+  async function until(expression, label) {
+    for (let index = 0; index < 70; index++) {
+      const result = await evaluate(expression).catch(() => undefined);
+      if (result) return result;
+      const failed = await evaluate(`['error', 'unavailable'].includes(new URL(location.href).searchParams.get('status'))`).catch(() => false);
+      assert(!failed, `${label} failed in the app`);
+      await delay(200);
+    }
+    assert.fail(`${label} did not complete`);
+  }
   await command("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await command("Page.navigate", { url: base.href });
   let layout;
@@ -137,14 +151,90 @@ try {
       returnByValue: true,
     });
     layout = result.result.value ? JSON.parse(result.result.value) : undefined;
-    if (layout?.ready && layout.heading?.includes("Good days") && layout.search) break;
+    if (layout?.ready && layout.heading?.includes(homeHeadline) && layout.search) break;
     await delay(250);
   }
-  assert(layout?.heading?.includes("Good days"), "Mobile homepage did not load");
+  assert(layout?.heading?.includes(homeHeadline), "Mobile homepage did not load");
   assert.equal(layout.width, 390, "Mobile viewport was not applied");
   assert(layout.contentWidth <= layout.width + 1, `Content overflows mobile viewport by ${layout.contentWidth - layout.width}px (${JSON.stringify(layout.overflow)})`);
   assert(layout.search > 120 && layout.navigation, "Mobile search or navigation is unavailable");
   console.log("PASS 390px mobile homepage, search, navigation and no horizontal overflow");
+
+  const sections = await evaluate(`(() => {
+    const links = [...document.querySelectorAll('.home-journeys a')];
+    const family = document.querySelector('#plan');
+    const registry = document.querySelector('#celebrate');
+    const providers = document.querySelector('#providers');
+    return {
+      journeys: links.map(link => [link.querySelector('strong')?.textContent, link.getAttribute('href'), link.getBoundingClientRect().width]),
+      searchPreview: document.querySelectorAll('.home-preview-results a[href^="/listing/"]').length,
+      family: family?.textContent,
+      calendar: family?.querySelectorAll('a[href^="/family?plan="]').length,
+      saved: Boolean(family?.querySelector('a[href^="/family?save="]')),
+      registryItems: [...(registry?.querySelectorAll('li small') ?? [])].map(item => item.textContent.split(' · ')[0]),
+      studio: Boolean(providers?.querySelector('a[href="/studio"]')),
+      storefront: Boolean(providers?.querySelector('a[href^="/businesses/"]')),
+    };
+  })()`);
+  assert.deepEqual(sections.journeys.map(([name, href]) => [name, href]), [
+    ["Discover", "/?all=1#results"], ["Plan", "/family"], ["Celebrate", "/registries/examples"],
+  ]);
+  assert(sections.journeys.every(([, , width]) => width > 40), "Homepage journey links are not visible");
+  assert(sections.searchPreview >= 2 && sections.calendar > 0 && sections.saved && sections.studio && sections.storefront,
+    "Homepage is missing search, calendar, saved idea, or provider previews");
+  assert(sections.family.includes("Rowan") && sections.family.includes("Wren"), "Fictional age profiles are missing");
+  if (!allowFixture) assert(sections.registryItems.includes("Product") && sections.registryItems.some(kind => kind !== "Product"),
+    "The live example registry should contain products and outings");
+  const imageSelectors = [".discovery-card-media img"];
+  if (!allowFixture) imageSelectors.push("#celebrate img");
+  for (const selector of imageSelectors) {
+    const image = `document.querySelector(${JSON.stringify(selector)})`;
+    await evaluate(`${image}?.scrollIntoView({behavior:'instant'});true`);
+    try {
+      await until(`Boolean(${image}?.complete && ${image}.naturalWidth > 0)`, `Load image for ${selector}`);
+    } catch (error) {
+      const details = await evaluate(`(() => {
+        const img = ${image};
+        if (!img) return null;
+        const rect = img.getBoundingClientRect();
+        return {src:img.currentSrc, complete:img.complete, naturalWidth:img.naturalWidth, top:rect.top, bottom:rect.bottom, scroll:scrollY};
+      })()`);
+      throw new Error(`${error.message}: ${JSON.stringify(details)}`);
+    }
+  }
+  await evaluate("window.scrollTo({top:0,behavior:'instant'});true");
+  console.log("PASS visible Discover, Plan and Celebrate paths, product previews and listing photography");
+
+  const launcher = 'button[aria-label="Open discovery assistant"]';
+  const dialog = '[role="dialog"][aria-label="Discovery assistant"]';
+  const launcherPlacement = await until(`(() => {
+    const button = document.querySelector(${JSON.stringify(launcher)});
+    if (!button) return false;
+    const rect = button.getBoundingClientRect();
+    return { right: innerWidth - rect.right, bottom: innerHeight - rect.bottom };
+  })()`, "Locate bottom-right assistant launcher");
+  assert(launcherPlacement.right >= 0 && launcherPlacement.right <= 35 && launcherPlacement.bottom >= 0 && launcherPlacement.bottom <= 35,
+    "Assistant is outside the bottom-right corner");
+  await until(`(() => {
+    const panel = document.querySelector(${JSON.stringify(dialog)});
+    if (panel) return true;
+    document.querySelector(${JSON.stringify(launcher)})?.click();
+    return false;
+  })()`, "Open discovery assistant");
+  await until(`document.activeElement?.getAttribute('aria-label') === 'Your family activity idea'`, "Focus assistant input");
+  await command("Input.insertText", { text: query });
+  await until(`Boolean(document.querySelector('button[aria-label="Find ideas"]:enabled'))`, "Type assistant query");
+  await evaluate(`document.querySelector('button[aria-label="Find ideas"]').click();true`);
+  const assistantOptions = await until(`(() => {
+    const results = [...document.querySelectorAll(${JSON.stringify(`${dialog} a[href^="/listing/"]`)})];
+    return results.length >= 3 && results.map(link => [link.getAttribute('href'), link.textContent]);
+  })()`, "Get three matching assistant options");
+  for (const [href, label] of assistantOptions) {
+    assert(resultHtml.includes(`href="${href}"`) && label.includes("Brooklyn"), "Assistant recommendation is outside the matching catalog options");
+  }
+  await evaluate(`document.querySelector(${JSON.stringify(dialog + ' button[aria-label="Close discovery assistant"]')}).click();true`);
+  await until(`!document.querySelector(${JSON.stringify(dialog)})`, "Close discovery assistant");
+  console.log(`PASS bottom-right typed assistant returned ${assistantOptions.length} matching catalog options`);
 
   await command("Runtime.evaluate", { expression: `{
     const input = document.querySelector("#discovery-query");
@@ -176,19 +266,6 @@ try {
   console.log(`PASS mobile search form returned ${cards.length} listings satisfying place, age and budget`);
 
   if (exerciseDemo) {
-    const evaluate = async (expression) => (await command("Runtime.evaluate", {
-      expression, returnByValue: true,
-    })).result.value;
-    async function until(expression, label) {
-      for (let index = 0; index < 70; index++) {
-        const result = await evaluate(expression).catch(() => undefined);
-        if (result) return result;
-        const failed = await evaluate(`['error', 'unavailable'].includes(new URL(location.href).searchParams.get('status'))`).catch(() => false);
-        assert(!failed, `${label} failed in the app`);
-        await delay(200);
-      }
-      assert.fail(`${label} did not complete`);
-    }
     const pathLink = (prefix) => `document.querySelector('a[href^="${prefix}"]')?.getAttribute('href')`;
     const buttonFound = (label) => `[...document.querySelectorAll('button')].some((button) => button.textContent.trim() === ${JSON.stringify(label)})`;
     async function clickButton(label, fields = {}) {
@@ -238,6 +315,16 @@ try {
     assert(shared.includes("Competition QA wishlist") && shared.includes(listing), "The logged-out registry page is incomplete");
     console.log("PASS registry creation, item management and logged-out sharing");
 
+    await navigate("/studio");
+    await clickButton("Publish storefront", { storefront: "maker", storefrontLocation: "Hoboken" });
+    const studioStorefront = await until(pathLink("/businesses/studio-shop-"), "Publish the session's demo storefront");
+    assert((await get(studioStorefront)).includes("Paper Moon Makers"), "Published storefront was unavailable to a logged-out visitor");
+    const offeringFields = { template: "activity", location: "Hoboken", price: "27" };
+    await clickButton("Save as draft", offeringFields);
+    await until(`document.querySelector('.ak-feature p')?.textContent.startsWith('Draft')`, "Save the listing as a private draft");
+    assert(!(await get(studioStorefront)).includes("After-school Paper Engineering"), "The new draft leaked through the public storefront");
+    console.log("PASS scoped demo storefront and private draft");
+
     const liveQuery = "/?q=Paper%20Engineering%20in%20Hoboken";
     const discoveryTab = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: "PUT" })).json();
     discoverySocket = await connect(discoveryTab.webSocketDebuggerUrl);
@@ -257,11 +344,11 @@ try {
     await command("Page.navigate", { url: new URL(liveQuery, base).href }, discoverySocket);
     for (let index = 0; index < 50 && !joined; index++) await delay(200);
 
-    await navigate("/studio");
-    await clickButton("Publish to discovery", { template: "activity", location: "Hoboken", price: "27" });
+    await clickButton("Publish to discovery", offeringFields);
     const publishedPath = await until(pathLink("/listing/studio-demo-"), "Publish the scoped demo offering");
     assert((await get(publishedPath)).includes("After-school Paper Engineering"), "Published offering detail was unavailable");
     assert((await get(liveQuery)).includes(`href="${publishedPath}"`), "Published offering did not appear in discovery");
+    assert((await get(studioStorefront)).includes(`href="${publishedPath}"`), "Published offering did not appear on its storefront");
     console.log("PASS Project B identity authorized a scoped Project A publish, public detail, and discoverability");
 
     let refreshed = false;
