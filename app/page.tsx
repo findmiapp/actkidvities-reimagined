@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { allBusinesses, listingPrice, listingTime, listings, type Listing } from "@/lib/discovery";
 import DiscoveryLive from "./discovery-live";
+import SemanticIdeas from "./semantic-ideas";
 
 const locations = ["Brooklyn", "Staten Island", "Manhattan", "Jersey City", "Hoboken", "Bayonne"];
 const categories = ["Arts & Crafts", "STEM", "Outdoors", "Sports", "Music", "Food", "Books", "Nature", "Performance", "Play"];
@@ -155,6 +156,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
             {hasSearch && <p className="discovery-result-count">{items.length} {items.length === 1 ? "result" : "results"}{query && <> for “{query}”</>}</p>}
             {items.length === 0 && <div className="discovery-empty"><h3>No listings matched</h3><p>Try another neighborhood, a different date, or a wider age range.</p>{fallback.length > 0 && <p><strong>Other ideas nearby</strong></p>}</div>}
             <div className="discovery-grid">{visibleListings.map((listing) => <ListingCard key={listing.slug} listing={listing} />)}</div>
+            {source === "supabase" && <SemanticIdeas query={query} filters={filters} />}
             {showSpotlights && items.length > visibleListings.length && <Link className="discovery-all" href="/?all=1#results">Browse all listings <span aria-hidden="true">→</span></Link>}
           </section>
           <section className="discovery-neighborhoods" aria-labelledby="neighborhood-title">
@@ -184,7 +186,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
               <div className="discovery-planning-copy">
                 <h2 id="planning-title">Give good ideas a place to go.</h2>
                 <p>Save your finds, plan the weekend, or share a wishlist that mixes gifts and experiences.</p>
-                <div><Link href="/family">Plan with my family <span aria-hidden="true">→</span></Link><Link href="/registries">Explore registries</Link></div>
+                <div><Link href="/family">Plan with my family <span aria-hidden="true">→</span></Link><Link href="/registries/examples">Browse registry ideas</Link></div>
               </div>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/discovery-planning.webp" width={1000} height={667} alt="A family planning together at their kitchen table" loading="lazy" />
