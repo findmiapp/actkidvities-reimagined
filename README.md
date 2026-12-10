@@ -1,25 +1,34 @@
 # Actkidvities Reimagined
 
-Actkidvities Reimagined helps families discover activities, events, experiences, gifts, and birthday outings around New York City and northern New Jersey. Discovery, family planning, registries, and provider tools share one catalog.
+Discover family activities, events, outings, gifts, and birthday packages across New York City and northern New Jersey. Families can save finds, plan an outing, or share a registry. A restricted provider demo can publish a fictional offering into the same catalog.
 
-## Competition provenance
+[Open the competition application](https://actkidvities-reimagined.vercel.app) · [Public repository](https://github.com/findmiapp/actkidvities-reimagined)
 
-Actkidvities is an existing business concept. This is an independent competition implementation for the Supabase × Codex NYC Builder Competition on December 10, 2026. The source, schema, seed fixtures, and release infrastructure in this repository were created for the competition. No existing proprietary application code or production databases were used. All businesses, reviews, and family examples are fictional.
+## Builder Day provenance
+
+Actkidvities is an existing business concept. This repository contains an independent implementation created for the Supabase × Codex NYC Builder Competition on December 10, 2026. The source, database schema, seed fixtures, original images, and release infrastructure were created for this entry. No existing proprietary implementation or production database was used. Businesses, reviews, demo accounts, and child profiles are fictional.
+
+## Try the demo
+
+1. Search for **Something fun for my seven-year-old under $50 in Brooklyn**. Open a listing from the results. **Find similar ideas** optionally downloads a browser-local model and uses semantic ranking with the same filters.
+2. Select **Save to family** or **Plan an outing**, then **Start demo session**. The session owns its saves and plans. A plan can be downloaded as an iCalendar file.
+3. Open **Registries** to combine a product and an experience. Choose link sharing to make a registry readable without signing in. **Browse registry ideas** shows ten sample wishlists backed by the Family database.
+4. Open **Provider studio**, start a demo session if prompted, and publish a fictional template. Search for the offering in public Discovery.
+
+## Architecture
+
+- **Discovery** stores businesses, locations, categories, reviews, and 51 starting listings. Public reads are governed by row-level security. A scoped, server-authenticated database function accepts synthetic publications from verified Family demo sessions.
+- **Family** owns Supabase Auth, profiles, fictional child profiles, collections, plans, and registries. RLS scopes writes and private reads to the authenticated user. When anonymous Auth is unavailable, visitors receive individual, single-use synthetic accounts from a finite pool. No account password goes to the client.
+- **Search** uses natural-language parsing, synonym expansion, PostgreSQL full-text rank, and structured filters. An opt-in Apache-2.0 MiniLM model runs in the browser and sends an embedding to Project A. PostgreSQL applies structured constraints before ranking candidates by pgvector similarity and text relevance. New provider listings are searchable immediately by text. The vector seed covers the starting catalog.
+- **App and release** use Next.js, TypeScript, GitHub, and Vercel. Development goes to `develop`. Verified releases are promoted to the stable Vercel domain and reflected on `main`.
 
 ## Run locally
 
 1. Use Node.js 20.9 or newer and run `npm ci`.
-2. Copy `.env.example` to `.env.local` and use credentials for your own new projects.
-3. Apply the schema and demo seed SQL in `supabase/discovery` to Discovery and the SQL in `supabase/family` to Family. Keep passwords and server credentials out of version control.
-4. Run `npm run dev`. Use `npm run build` before release.
+2. Copy `.env.example` to `.env.local` and configure the public names and keys for two fresh Supabase projects.
+3. Apply `supabase/discovery/001_schema.sql`, `003_demo_publish_bridge.sql`, and `004_semantic_search.sql` to Discovery. Apply the SQL in `supabase/family/migrations` in timestamp order to Family.
+4. With `psql` installed, set `DISCOVERY_DATABASE_URL` and `FAMILY_DATABASE_URL` for the matching projects and run `npm run seed:demo`. The seed is repeatable and preserves claimed seats. Set the server-only `FAMILY_DEMO_POOL_TOKEN` to a randomly generated 32-byte hex value before the first seed if anonymous Auth is unavailable. Keep the same token on future runs.
+5. To enable the provider demo, generate a separate 32-byte hex `DISCOVERY_BRIDGE_TOKEN`. Save the token as a server-only environment variable and its SHA-256 digest as `ak_private.provider_bridge.secret_digest` in Discovery. Keep all secrets out of Git and browser code.
+6. Run `npm run dev`. Verify with `npm run build` and `node scripts/smoke.mjs <url>`. Use `--exercise-demo` only when you intentionally want to create synthetic QA records.
 
-## Two Supabase projects
-
-- **Discovery** stores the public catalog, business storefronts, locations, categories, and fictional reviews. PostgreSQL ranks text matches and applies structured constraints. Realtime can refresh the public catalog as scoped provider records are published.
-- **Family** is the Auth authority and stores private saved listings, plans, and registries under row-level security. Only registries explicitly shared by their owners are readable by other visitors.
-
-The web app uses Next.js and TypeScript. The search accepts conversational queries and uses intent parsing, synonyms, full-text ranking, and structured filtering. It uses no embedding model or paid AI API. There are no real payments, integrations with existing payment accounts, or real children's records.
-
-## Releases
-
-Keep active work on `develop`. Verify a release before updating the stable public deployment and `main`. Preserve the public hostname on subsequent releases.
+The demo uses original generated art, self-hosted SIL Open Font License typefaces, and an attributed OpenStreetMap embed. The first semantic search downloads the public model and needs a compatible browser. Regular search remains available if the model cannot load. Pricing is illustrative. Payments, fulfillment, and production business administration are outside this implementation.
