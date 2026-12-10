@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@huggingface/transformers": "3.8.1",
+    "@huggingface/transformers": "4.3.2",
     "@supabase/ssr": "^0.9",
     "@supabase/supabase-js": "^2",
     "lucide-react": "^1",
