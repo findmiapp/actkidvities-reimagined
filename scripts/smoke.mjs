@@ -49,13 +49,22 @@ assert(listing, "Search did not link to a listing");
 const details = await get(listing);
 assert(/<h1[\s>]/.test(details), "Listing detail heading is missing");
 confirmNoSecrets(details, "listing");
-const pages = await Promise.all(["/family", "/registries", "/studio"].map(async (path) => {
+const directory = await get("/businesses");
+const storefrontPath = directory.match(/href="(\/businesses\/[^"?]+)"/)?.[1];
+assert(storefrontPath, "Business directory did not link to a storefront");
+const storefront = await get(storefrontPath);
+assert(storefront.includes("Demo storefront") && storefront.includes("/listing/"), "Storefront did not render offerings");
+confirmNoSecrets(directory, "business directory");
+confirmNoSecrets(storefront, "storefront");
+const additionalRoutes = ["/family", "/registries", "/studio"];
+if (home.includes('href="/explore-map"')) additionalRoutes.push("/explore-map");
+const pages = await Promise.all(additionalRoutes.map(async (path) => {
   const html = await get(path);
   confirmNoSecrets(html, path);
   return html;
 }));
-console.log(`PASS conversational search, listing detail (${listing}), and core navigation`);
-const scriptPaths = [...new Set([home, resultHtml, details, ...pages].flatMap((page) =>
+console.log(`PASS conversational search, listing detail (${listing}), storefront and core navigation`);
+const scriptPaths = [...new Set([home, resultHtml, details, directory, storefront, ...pages].flatMap((page) =>
   [...page.matchAll(/<script[^>]+src="([^"]+)"/g)].map((match) => match[1]))
   .filter((path) => path.startsWith("/_next/")))];
 assert(scriptPaths.length, "No browser scripts were found");
