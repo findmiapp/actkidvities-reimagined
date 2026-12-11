@@ -21,6 +21,7 @@ export async function FamilyPreview() {
       <h2 id="home-plan-title">Make time for good things.</h2>
       <p>Give every child their own interests and age profile. Save an idea today, plan it together tomorrow, and keep the whole family calendar in one place.</p>
       <Link className={style.primary} href="/family">Open family planning <ArrowRight size={17} aria-hidden /></Link>
+      <img className={style.familyPhoto} src="/discovery-planning.webp" alt="A family sharing a moment at their kitchen table" width={1000} height={667} />
     </div>
     <div className={style.familyApp} aria-label="Example Family Command Center">
       <header><div><strong>Family plans</strong><span>Example family</span></div><CalendarDays size={21} aria-hidden /></header>

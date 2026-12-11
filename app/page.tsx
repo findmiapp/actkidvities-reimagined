@@ -142,7 +142,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
                   ))}
                 </nav>
               </div>
+              <figure className="home-hero-photo">
+                <img src="/discovery-hero.webp" alt="Children exploring outdoors with the Brooklyn Bridge and New York City skyline behind them" width={1400} height={933} fetchPriority="high" />
+              </figure>
               <div className="home-search-preview">
+                <div className="home-search-controls">
                 <div className="home-preview-header">
                   <h2>What sounds good?</h2>
                   <span>NYC & North Jersey</span>
@@ -150,6 +154,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
                 <SearchForm query="" />
                 <div className="discovery-ideas" aria-label="Suggested searches">
                   {ideas.map((idea) => <Link key={idea} href={`/?q=${encodeURIComponent(idea)}#results`}>{idea}</Link>)}
+                </div>
                 </div>
                 {sample && sample.items.length > 0 && (
                   <div className="home-preview-results">

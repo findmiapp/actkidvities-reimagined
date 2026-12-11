@@ -72,3 +72,6 @@
 .familyColumns{grid-template-columns:minmax(0,1fr)}
 .calendarItem{padding:6px 0}
 }
+
+.familyPhoto{display:block;width:min(100%,345px);height:clamp(96px,11vw,148px);margin-top:15px;object-fit:cover;object-position:center 46%;border-radius:5px}
+@media(max-width:760px){.familyPhoto{width:100%;height:112px;margin-top:12px}}

@@ -17,9 +17,9 @@ export const metadata: Metadata = {
     title,
     description,
     siteName: "Actkidvities Reimagined",
-    images: [{ url: "/og-ecosystem.png", width: 1200, height: 630, alt: "Actkidvities Reimagined. Everything childhood. Discover, plan and celebrate." }],
+    images: [{ url: "/discovery-hero.webp", width: 1400, height: 933, alt: "Children exploring outdoors near the Brooklyn Bridge and New York City skyline." }],
   },
-  twitter: { card: "summary_large_image", title, description, images: ["/og-ecosystem.png"] },
+  twitter: { card: "summary_large_image", title, description, images: ["/discovery-hero.webp"] },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
