@@ -1,0 +1,110 @@
+[
+  {
+    "slug": "field-day",
+    "title": "A neighborhood field day",
+    "kind": "Experience wishlist",
+    "description": "Movement and the outdoors for siblings who like to stay active.",
+    "listing_slugs": [
+      "first-touch-soccer",
+      "build-and-fly-a-kite",
+      "backyard-skills-set"
+    ]
+  },
+  {
+    "slug": "first-outings",
+    "title": "First family outings",
+    "kind": "Baby registry",
+    "description": "A gentle first outing and future ideas for a family with growing siblings.",
+    "listing_slugs": [
+      "quiet-storytime",
+      "family-open-studio",
+      "make-believe-building-set"
+    ]
+  },
+  {
+    "slug": "little-baker",
+    "title": "Little baker",
+    "kind": "Birthday",
+    "description": "A pretend party plan for a child who always wants to help in the kitchen.",
+    "listing_slugs": [
+      "mini-pizza-birthday-table",
+      "tiny-bakers-starter-kit"
+    ]
+  },
+  {
+    "slug": "little-engineer",
+    "title": "Little engineer",
+    "kind": "Birthday",
+    "description": "Mix a hands-on building party with a project to keep making at home.",
+    "listing_slugs": [
+      "pocket-circuit-lab",
+      "lego-city-studio",
+      "junior-science-open-lab",
+      "design-a-marble-machine",
+      "inventors-birthday-lab"
+    ]
+  },
+  {
+    "slug": "make-some-noise",
+    "title": "Make a little music",
+    "kind": "Experience wishlist",
+    "description": "A mix of gentle group music and instruments to experiment with at home.",
+    "listing_slugs": [
+      "little-rhythm-lab",
+      "make-a-one-song-band",
+      "build-a-beat-box"
+    ]
+  },
+  {
+    "slug": "paper-worlds",
+    "title": "Paper worlds",
+    "kind": "Educational wishlist",
+    "description": "Drawing, making books, and short projects for a young storyteller.",
+    "listing_slugs": [
+      "draw-your-first-comic",
+      "bookbinding-for-beginners",
+      "space-stories-library-pack"
+    ]
+  },
+  {
+    "slug": "science-outside",
+    "title": "Science outside",
+    "kind": "Educational wishlist",
+    "description": "Take an interest in local wildlife from the window to the neighborhood park.",
+    "listing_slugs": [
+      "window-garden-kit",
+      "winter-bird-count",
+      "birdhouse-builders"
+    ]
+  },
+  {
+    "slug": "slow-sunday",
+    "title": "Slow Sunday",
+    "kind": "General wishlist",
+    "description": "Simple ideas for a weekend with time to read, play, and take things slowly.",
+    "listing_slugs": [
+      "quiet-storytime",
+      "space-stories-library-pack"
+    ]
+  },
+  {
+    "slug": "theater-at-home",
+    "title": "Theater at home",
+    "kind": "Holiday",
+    "description": "See a puppet show and bring the idea home with a tabletop theater.",
+    "listing_slugs": [
+      "the-little-lantern-show",
+      "pocket-shadow-theater"
+    ]
+  },
+  {
+    "slug": "winter-makers",
+    "title": "Winter makers",
+    "kind": "Holiday",
+    "description": "A creative holiday shortlist for a family that enjoys working with their hands.",
+    "listing_slugs": [
+      "clay-at-home-kit",
+      "winter-makers-market"
+    ]
+  }
+]
