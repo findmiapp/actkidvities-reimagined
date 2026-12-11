@@ -1,3 +1,4 @@
+import { developmentDatabaseConnection } from "../lib/workspace-isolation.mjs";
 import { createHash, createHmac } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -7,17 +8,10 @@ const root = new URL("../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), "utf8");
 
 function connection(name) {
-  const publicUrl = new URL(process.env[`NEXT_PUBLIC_${name}_SUPABASE_URL`] ?? "");
-  const database = new URL(process.env[`${name}_DATABASE_URL`] ?? "");
-  const project = publicUrl.hostname.match(/^([a-z0-9]{20})\.supabase\.co$/)?.[1];
-  const direct = database.hostname === `db.${project}.supabase.co`;
-  const pooler = database.hostname.endsWith(".pooler.supabase.com") && database.username === `postgres.${project}`;
-  if (!project || publicUrl.protocol !== "https:" || !["postgres:", "postgresql:"].includes(database.protocol)
-    || (!direct && !pooler)) {
-    throw Error(`${name} database connection must belong to its configured Supabase project.`);
-  }
-  if (!database.searchParams.has("sslmode")) database.searchParams.set("sslmode", "require");
-  return { project, dsn: database.href };
+  return developmentDatabaseConnection(
+    process.env[`NEXT_PUBLIC_${name}_SUPABASE_URL`] ?? "",
+    process.env[`${name}_DATABASE_URL`] ?? "",
+  );
 }
 
 function execute(database, label, input) {
@@ -32,7 +26,7 @@ function execute(database, label, input) {
 
 const discovery = connection("DISCOVERY");
 const family = connection("FAMILY");
-if (discovery.project === family.project) throw Error("Discovery and Family must use distinct projects.");
+if (discovery.origin === family.origin) throw Error("Discovery and Family must use distinct projects.");
 
 execute(discovery, "Discovery catalog", read("supabase/discovery/002_seed.sql"));
 execute(discovery, "Discovery vectors", read("supabase/discovery/005_seed_embeddings.sql"));
