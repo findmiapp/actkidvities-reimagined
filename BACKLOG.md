@@ -140,3 +140,10 @@ Verification references: `README.md`, `scripts/smoke.mjs`, `app/family-actions.t
 - On a worker with sufficient Docker space, run `npm run supabase:local -- start` and configure only the printed local publishable keys. For `npm run test:auth:e2e`, set `ACCOUNT_E2E_FAMILY_ORIGIN=http://127.0.0.1:56321`, `ACCOUNT_E2E_MAIL_ORIGIN=http://127.0.0.1:56324`, and `ACCOUNT_E2E_PUBLISHABLE_KEY` to the local key. The harness starts its own loopback application and uses the local Auth callback allowlist. Verify email confirmation, invalid and valid recovery, password replacement, and anonymous-to-adult isolation.
 - After the isolated stack passes, exercise browser writes for collections and registry quantities, then publish a synthetic offering and run `AK_EMBEDDING_MODEL_DIR=<offline-model-root> node scripts/process-listing-embeddings.mjs --run-local`. The worker pins its model artifacts and only connects to the local Discovery SQL port. Check retrieval of the new embedding before designing a hosted schedule.
 - Next implementation milestone after those gates: household memberships and invitations, with cross-household policy tests. Then add provider memberships and multi-offering management. Keep reservation, commerce, administration, and notification work in the phase order above.
+
+### Verified preview snapshot
+
+- Application source commit `394c33ec60ad7de50c81da48a7a0671fd092d981`.
+- Protected preview deployment `dpl_D8vbfaT6XsuchDXxbSV66aCZTBYK` is READY. [Open the post-competition preview](https://actkidvities-post-competition-jvu15xxzi.vercel.app)
+- Verified fixture homepage and photography, constrained search, three assistant suggestions, sample registries and unavailable Auth. Local TypeScript, optimized build, loopback smoke and 24 focused tests passed. The fixture preview intentionally has no hosted Auth or write credentials.
+- Isolated PGlite tests verified RLS and queue transitions; the local MiniLM worker wrote one vector in a disposable test database and a second pass found no queued work. No hosted migration or inference was run.
