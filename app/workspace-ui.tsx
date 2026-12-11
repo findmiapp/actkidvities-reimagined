@@ -1,12 +1,13 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { accountAuthConfigured } from "@/lib/account-auth";
 import { startDemo } from "./family-actions";
 import "./workspace.css";
 
 export function Workspace({
   active, title, intro, children
 }: {
-  active: "family" | "registries" | "studio";
+  active: "family" | "registries" | "studio" | "account";
   title: string;
   intro: string;
   children: ReactNode;
@@ -15,14 +16,15 @@ export function Workspace({
     { href: "/", label: "Discover" },
     { href: "/family", label: "Family" },
     { href: "/registries", label: "Registries" },
-    { href: "/studio", label: "For businesses" }
+    { href: "/studio", label: "For businesses" },
+    ...(accountAuthConfigured || active === "account" ? [{ href: "/auth", label: "Account" }] : [])
   ];
   return <div className="ak-workspace">
     <header className="ak-workspace-header">
       <div>
         <Link className="ak-workspace-brand" href="/">Actkidvities<span>.</span></Link>
         <nav aria-label="Main navigation">{routes.map(({ href, label }) =>
-          <Link href={href} key={href} aria-current={href === "/" + active ? "page" : undefined}>{label}</Link>
+          <Link href={href} key={href} aria-current={href === (active === "account" ? "/auth" : "/" + active) ? "page" : undefined}>{label}</Link>
         )}</nav>
       </div>
     </header>
@@ -52,5 +54,6 @@ export function DemoAccess({ ready, next }: { ready: boolean; next: string }) {
     {ready
       ? <form action={startDemo}><input type="hidden" name="next" value={next}/><button>Start demo session</button></form>
       : <p role="status">The family database connection is being prepared.</p>}
+    {accountAuthConfigured && <p><Link href={"/auth?" + new URLSearchParams({ next })}>Sign in with email</Link></p>}
   </section>;
 }

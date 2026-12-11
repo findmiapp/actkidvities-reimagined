@@ -23,7 +23,10 @@ export async function familyClient() {
         setAll: (updates) => {
           try {
             for (const { name, value, options } of updates) {
-              cookieStore.set(name, value, { ...options, httpOnly: true });
+              cookieStore.set(name, value, {
+                ...options, httpOnly: true,
+                secure: options.secure || Boolean(process.env.VERCEL) || process.env.APP_AUTH_ORIGIN?.startsWith("https:"),
+              });
             }
           } catch {
             // Server Components have a read-only cookie jar.
