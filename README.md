@@ -6,7 +6,7 @@ Discover, plan, and celebrate childhood in one place. Families can find activiti
 
 ## Builder Day provenance
 
-Actkidvities is an existing business concept. This repository contains an independent implementation created for the Supabase × Codex NYC Builder Competition on December 10, 2026. The source, database schema, seed fixtures, original images, and release infrastructure were created for this entry. No existing proprietary implementation or production database was used. Businesses, reviews, demo accounts, and child profiles are fictional.
+Actkidvities is an existing business concept. The release tagged `builder-day-2026` is the independent implementation created for the Supabase × Codex NYC Builder Competition on December 10, 2026. Work after that release lives on `post-competition`. The source, database schema, seed fixtures, original images, and release infrastructure were created for this entry. No existing proprietary implementation or production database was used. Businesses, reviews, demo accounts, and child profiles are fictional.
 
 ## Try the demo
 
@@ -20,15 +20,19 @@ Actkidvities is an existing business concept. This repository contains an indepe
 - **Discovery** stores businesses, locations, categories, reviews, and 51 starting listings. Public reads are governed by row-level security. A scoped, server-authenticated database function accepts synthetic publications from verified Family demo sessions.
 - **Family** owns Supabase Auth, profiles, fictional child profiles, collections, plans, and registries. RLS scopes writes and private reads to the authenticated user. When anonymous Auth is unavailable, visitors receive individual, single-use synthetic accounts from a finite pool. No account password goes to the client.
 - **Search** uses natural-language parsing, synonym expansion, PostgreSQL full-text rank, and structured filters. An opt-in Apache-2.0 MiniLM model runs in the browser and sends an embedding to Project A. PostgreSQL applies structured constraints before ranking candidates by pgvector similarity and text relevance. New provider listings are searchable immediately by text. The vector seed covers the starting catalog.
-- **App and release** use Next.js, TypeScript, GitHub, and Vercel. Development goes to `develop`. Verified releases are promoted to the stable Vercel domain and reflected on `main`.
+- **App and release** use Next.js, TypeScript, GitHub, and Vercel. Development goes to `post-competition`, with a separate Vercel project during judging. The competition domain and `main` remain pinned to the submitted release.
 
-## Run locally
+## Post-competition development
 
-1. Use Node.js 20.9 or newer and run `npm ci`.
-2. Copy `.env.example` to `.env.local` and configure the public names and keys for two fresh Supabase projects.
-3. Apply `supabase/discovery/001_schema.sql`, `003_demo_publish_bridge.sql`, `004_semantic_search.sql`, `007_provider_listing_status.sql`, and `008_demo_storefront.sql` to Discovery. Apply the SQL in `supabase/family/migrations` in timestamp order to Family.
-4. With `psql` installed, set `DISCOVERY_DATABASE_URL` and `FAMILY_DATABASE_URL` for the matching projects and run `npm run seed:demo`. The seed is repeatable and preserves claimed seats. Set the server-only `FAMILY_DEMO_POOL_TOKEN` to a randomly generated 32-byte hex value before the first seed if anonymous Auth is unavailable. Keep the same token on future runs.
-5. To enable the provider demo, generate a separate 32-byte hex `DISCOVERY_BRIDGE_TOKEN`. Save the token as a server-only environment variable and its SHA-256 digest as `ak_private.provider_bridge.secret_digest` in Discovery. Keep all secrets out of Git and browser code.
-6. Run `npm run dev`. Verify with `npm run build` and `node scripts/smoke.mjs <url>`. Use `--exercise-demo` only when you intentionally want to create synthetic QA records.
+[Implementation backlog](BACKLOG.md) · [Competition snapshot](https://github.com/findmiapp/actkidvities-reimagined/tree/builder-day-2026)
 
-The demo uses original generated art, self-hosted SIL Open Font License typefaces, and an attributed OpenStreetMap embed. The first semantic search downloads the public model and needs a compatible browser. Regular search remains available if the model cannot load. Pricing is illustrative. Payments, fulfillment, and production business administration are outside this implementation.
+Use Node.js 24 and run `npm ci`, `npm test`, `npm run typecheck`, and `npm run build`. With Supabase variables unset, `npm run dev` serves synthetic discovery fixtures and skips hosted account or provider writes. The separate deployed preview also uses fixtures until isolated hosted services are approved or available. The post-competition build and seed script explicitly reject both frozen competition project origins.
+
+### Disposable Supabase stacks
+
+1. With Docker running, use `npm run supabase:local -- start`. This creates two isolated local projects with the pinned Supabase CLI and applies the checked-in migrations. The command uses temporary project directories and does not link to a hosted Supabase project.
+2. Copy `.env.example` to `.env.local`. Use the local Discovery API at `http://127.0.0.1:55321` and the Family API at `http://127.0.0.1:56321` with their local publishable keys. For adult account testing, set `APP_AUTH_ORIGIN=http://127.0.0.1:3000` and generate a local-only 32-byte hexadecimal `AUTH_RECOVERY_SECRET`. Local Family Auth captures confirmation and recovery email at `http://127.0.0.1:56324` and permits isolated anonymous sign-ins.
+3. To exercise scoped provider publishing against local Discovery, set a new 32-byte hex `DISCOVERY_BRIDGE_TOKEN` in `.env.local` and configure its SHA-256 digest in the local `ak_private.provider_bridge` table. Keep local secrets out of Git.
+4. Use `npm run supabase:local -- status` to check the local stacks and `npm run supabase:local -- stop` when finished. Keep the two competition databases unchanged during judging.
+
+Hosted registration and account recovery require a separate permitted Family backend, configured email delivery, and an exact callback allowlist. The fixture-only Vercel preview cannot exercise those flows.
