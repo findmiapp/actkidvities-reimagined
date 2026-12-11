@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { discoveryWriter, familyClient, familyContext } from "@/lib/family";
 import { listingBySlug } from "@/lib/discovery";
 import { claimDemoSession } from "@/lib/demo-pool";
+import { customCollectionId, customCollectionName, defaultCollections } from "@/lib/collection-input";
 
 const neighborhoods = ["Brooklyn", "Staten Island", "Manhattan", "Jersey City", "Hoboken", "Bayonne"];
 const registryTypes = ["Birthday", "Holiday", "General wishlist", "Baby registry", "Educational wishlist", "Experience wishlist"];
@@ -77,6 +78,19 @@ export async function addChild(form: FormData) {
   go("/family", error ? "error" : "saved");
 }
 
+export async function createFamilyCollection(form: FormData) {
+  const selected = slugValue(form, "listing");
+  const route = selected ? "/family?save=" + selected : "/family";
+  const context = await familyContext();
+  const name = customCollectionName(form.get("name"));
+  if (!context?.user || !name) return go(route, "error");
+  const { error } = await context.client.from("family_collections").insert({
+    owner_id: context.user.id,
+    name,
+  });
+  go(route, error ? "error" : "saved");
+}
+
 export async function saveListing(form: FormData) {
   const context = await familyContext();
   if (!context?.user) return go("/family", "error");
@@ -85,15 +99,25 @@ export async function saveListing(form: FormData) {
   const kind = value(form, "intent") === "planned" ? "planned" : "saved";
   const date = value(form, "date");
   if (kind === "planned" && !/^\d{4}-\d{2}-\d{2}$/.test(date)) return go("/family", "error");
-  const collections = ["Favorites", "Weekend ideas", "Rainy-day list", "Gifts & birthdays"];
   const requestedCollection = value(form, "collection");
-  const collection = collections.includes(requestedCollection) ? requestedCollection : collections[0];
+  const collectionId = kind === "saved" ? customCollectionId(requestedCollection) : undefined;
+  let collection = defaultCollections.includes(requestedCollection) && kind === "saved"
+    ? requestedCollection : defaultCollections[0];
+  if (collectionId) {
+    const { data, error } = await context.client.from("family_collections").select("name")
+      .eq("id", collectionId).eq("owner_id", context.user.id).maybeSingle();
+    if (error || !data) return go("/family?save=" + listing.slug, "error");
+    collection = data.name;
+  } else if (requestedCollection.startsWith("custom:")) {
+    return go("/family", "error");
+  }
   const { error } = await context.client.from("family_items").upsert({
     owner_id: context.user.id,
     listing_slug: listing.slug,
     listing_title: listing.title,
     kind,
     planned_for: kind === "planned" ? date : null,
+    collection_id: collectionId ?? null,
     collection
   });
   go("/family", error ? "error" : "saved");

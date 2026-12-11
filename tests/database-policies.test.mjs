@@ -39,8 +39,11 @@ test("Family RLS protects profiles, saved items, and private registry items", as
   try {
     await actor(db, "authenticated", owner);
     await db.query("insert into family_profiles values ($1, 'Synthetic owner', 'Brooklyn')", [owner]);
-    await db.query(`insert into family_items(owner_id, listing_slug, listing_title, kind)
-      values ($1, 'synthetic-listing', 'Synthetic listing', 'saved')`, [owner]);
+    const { rows: [collection] } = await db.query("insert into family_collections(owner_id, name) values ($1, 'Museum days') returning id", [owner]);
+    await assert.rejects(db.query("insert into family_collections(owner_id, name) values ($1, 'museum days')", [owner]), /duplicate key/);
+    await db.query(`insert into family_items(owner_id, listing_slug, listing_title, kind, collection, collection_id)
+      values ($1, 'synthetic-listing', 'Synthetic listing', 'saved', 'Museum days', $2)`, [owner, collection.id]);
+    assert.equal((await db.query("select collection_id from family_items")).rows[0].collection_id, collection.id);
     const { rows: [registry] } = await db.query(`insert into registries(owner_id, title, kind)
       values ($1, 'Synthetic registry', 'Birthday') returning id`, [owner]);
     await db.query(`insert into registry_items values ($1, 'synthetic-listing', 'Synthetic listing', 'Activity')`, [registry.id]);
@@ -48,6 +51,9 @@ test("Family RLS protects profiles, saved items, and private registry items", as
     await actor(db, "authenticated", other);
     assert.equal((await db.query("select * from family_profiles")).rows.length, 0);
     assert.equal((await db.query("select * from family_items")).rows.length, 0);
+    assert.equal((await db.query("select * from family_collections")).rows.length, 0);
+    await assert.rejects(db.query(`insert into family_items(owner_id, listing_slug, listing_title, kind, collection_id)
+      values ($1, 'foreign-listing', 'Synthetic foreign save', 'saved', $2)`, [other, collection.id]), /family_items_owned_collection_fkey/);
     assert.equal((await db.query("select id from registries where id = $1", [registry.id])).rows.length, 0);
     await assert.rejects(db.query("insert into family_profiles values ($1, 'Impersonation', 'Brooklyn')", [owner]), /row-level security/);
 
