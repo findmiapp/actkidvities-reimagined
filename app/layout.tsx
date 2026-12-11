@@ -6,11 +6,15 @@ import "./globals.css";
 const title = "Actkidvities Reimagined | Discover, plan & celebrate childhood";
 const description = "Discover activities, events, experiences and gifts, organize family time, and build wishlists for every age and occasion. Explore local storefronts across NYC and North Jersey.";
 
+const deploymentHost = process.env.VERCEL_URL;
+const previewOrigin = deploymentHost && /^[a-z0-9-]+\.vercel\.app$/.test(deploymentHost)
+  ? "https://" + deploymentHost : "http://127.0.0.1:3000";
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://actkidvities-reimagined.vercel.app"),
+  metadataBase: new URL(previewOrigin),
   title,
   description,
-  alternates: { canonical: "/" },
+  robots: { index: false, follow: false },
   openGraph: {
     type: "website",
     url: "/",

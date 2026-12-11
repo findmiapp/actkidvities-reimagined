@@ -64,8 +64,8 @@ try {
   const registries = await get("/registries/examples");
   assert.equal(registries.status, 200);
   const registryExamples = await registries.text();
-  assert.match(registryExamples, /Little engineer/i);
-  assert.match(registryExamples, /fixture/i);
+  assert.ok(registryExamples.includes("Little engineer"), "The fixture registry did not render.");
+  assert.ok(registryExamples.includes("Sample wishlists for this preview."), "The preview registry provenance did not render.");
 
   const auth = await get("/auth");
   assert.equal(auth.status, 200);
