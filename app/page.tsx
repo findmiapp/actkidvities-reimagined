@@ -243,7 +243,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
           )}
         </div>
       </main>
-      <footer className="discovery-footer"><div className="home-shell"><strong>Actkidvities Reimagined</strong><p>Competition demo · Fictional listings and businesses{source === "supabase" ? " · Catalog by Supabase" : ""}</p></div></footer>
+      <footer className="discovery-footer"><div className="home-shell"><strong>Actkidvities Reimagined</strong><p>Post-competition development · Fictional listings and businesses{source === "supabase" ? " · Catalog by Supabase" : " · Fixture catalog"}</p></div></footer>
     </div>
   );
 }

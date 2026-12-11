@@ -35,7 +35,7 @@ export function Workspace({
       </section>
       {children}
     </main>
-    <footer>Independent competition demo · Fictional data</footer>
+    <footer>Post-competition development · Fictional data</footer>
   </div>;
 }
 
@@ -53,7 +53,7 @@ export function DemoAccess({ ready, next }: { ready: boolean; next: string }) {
     <p>Use fictional profiles in your own browser. No email or personal details required.</p>
     {ready
       ? <form action={startDemo}><input type="hidden" name="next" value={next}/><button>Start demo session</button></form>
-      : <p role="status">The family database connection is being prepared.</p>}
+      : <p role="status">Demo sessions require an isolated Family backend.</p>}
     {accountAuthConfigured && <p><Link href={"/auth?" + new URLSearchParams({ next })}>Sign in with email</Link></p>}
   </section>;
 }

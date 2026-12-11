@@ -34,7 +34,7 @@ for (const [name, offset] of [["discovery", 1000], ["family", 2000]]) {
         auth: {
           enabled: true,
           site_url: "http://127.0.0.1:3000",
-          additional_redirect_urls: ["http://127.0.0.1:3000/auth/callback"],
+          additional_redirect_urls: ["http://127.0.0.1:3000/auth/callback", "http://127.0.0.1:3017/auth/callback"],
           enable_signup: name === "family",
           enable_anonymous_sign_ins: name === "family",
           email: { enable_confirmations: true, max_frequency: "1s" },
