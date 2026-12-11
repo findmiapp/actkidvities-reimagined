@@ -61,6 +61,12 @@ try {
   const ideas = await assistant.json();
   assert.equal(ideas.matches.length + ideas.alternatives.length, 3);
 
+  const registries = await get("/registries/examples");
+  assert.equal(registries.status, 200);
+  const registryExamples = await registries.text();
+  assert.match(registryExamples, /Little engineer/i);
+  assert.match(registryExamples, /fixture/i);
+
   const auth = await get("/auth");
   assert.equal(auth.status, 200);
   assert.match(await auth.text(), /unavailable/i);

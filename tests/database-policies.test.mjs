@@ -13,6 +13,7 @@ async function openDatabase(path) {
   await database.exec(`
     create role anon;
     create role authenticated;
+    create role service_role;
     create schema auth;
     create schema extensions;
     create table auth.users (id uuid primary key);
@@ -47,6 +48,8 @@ test("Family RLS protects profiles, saved items, and private registry items", as
     const { rows: [registry] } = await db.query(`insert into registries(owner_id, title, kind)
       values ($1, 'Synthetic registry', 'Birthday') returning id`, [owner]);
     await db.query(`insert into registry_items values ($1, 'synthetic-listing', 'Synthetic listing', 'Activity')`, [registry.id]);
+    await db.query("update registry_items set quantity = 3, priority = 'high' where registry_id = $1", [registry.id]);
+    await assert.rejects(db.query("update registry_items set quantity = 0 where registry_id = $1", [registry.id]), /check constraint/);
 
     await actor(db, "authenticated", other);
     assert.equal((await db.query("select * from family_profiles")).rows.length, 0);
@@ -62,13 +65,18 @@ test("Family RLS protects profiles, saved items, and private registry items", as
     assert.equal(privateResult.rows[0].registry, null);
 
     await actor(db, "authenticated", owner);
-    await db.query("update registries set is_public = true where id = $1", [registry.id]);
+    await db.query("update registries set is_public = true, description = 'Synthetic occasion' where id = $1", [registry.id]);
     await actor(db, "anon");
     const publicResult = await db.query("select read_shared_registry($1) as registry", [registry.id]);
-    assert.equal(publicResult.rows[0].registry.items[0].listing_slug, "synthetic-listing");
+    assert.equal(publicResult.rows[0].registry.description, "Synthetic occasion");
+    assert.deepEqual(publicResult.rows[0].registry.items[0], {
+      listing_slug: "synthetic-listing", listing_title: "Synthetic listing", kind: "Activity", quantity: 3, priority: "high",
+    });
 
     await actor(db, "authenticated", other);
     await assert.rejects(db.query("insert into registry_items values ($1, 'foreign-edit', 'Synthetic foreign edit', 'Product')", [registry.id]), /row-level security/);
+    assert.equal((await db.query("update registry_items set quantity = 5 where registry_id = $1 returning quantity", [registry.id])).rows.length, 0);
+    await assert.rejects(db.query("update registry_items set listing_title = 'Unauthorized field' where registry_id = $1", [registry.id]), /permission denied/);
     assert.equal((await db.query("update registries set title = 'Foreign edit' where id = $1 returning id", [registry.id])).rows.length, 0);
   } finally {
     await db.close();

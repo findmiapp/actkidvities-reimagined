@@ -6,6 +6,7 @@ import { discoveryWriter, familyClient, familyContext } from "@/lib/family";
 import { listingBySlug } from "@/lib/discovery";
 import { claimDemoSession } from "@/lib/demo-pool";
 import { customCollectionId, customCollectionName, defaultCollections } from "@/lib/collection-input";
+import { registryDescription, registryItemOptions } from "@/lib/registry-input";
 
 const neighborhoods = ["Brooklyn", "Staten Island", "Manhattan", "Jersey City", "Hoboken", "Bayonne"];
 const registryTypes = ["Birthday", "Holiday", "General wishlist", "Baby registry", "Educational wishlist", "Experience wishlist"];
@@ -24,7 +25,7 @@ function slugValue(form: FormData, key: string) {
 
 function registryId(form: FormData) {
   const id = value(form, "registry");
-  return /^[a-f0-9-]{36}$/.test(id) ? id : "";
+  return /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(id) ? id : "";
 }
 
 function go(route: string, status: "saved" | "error" | "unavailable"): never {
@@ -129,14 +130,22 @@ export async function createOrEditRegistry(form: FormData) {
   const title = value(form, "title").slice(0, 80);
   const kind = value(form, "kind");
   const registry = registryId(form);
+  const previousRoute = registry ? "/registries?registry=" + registry : "/registries";
+  if (form.has("registry") && !registry) return go(previousRoute, "error");
   if (!title || !registryTypes.includes(kind)) return go("/registries", "error");
-  const row = { title, kind, is_public: value(form, "visibility") === "public" };
+  const description = form.has("description") ? registryDescription(form.get("description")) : undefined;
+  if (description === null) return go(previousRoute, "error");
+  const row = {
+    title, kind, is_public: value(form, "visibility") === "public",
+    ...(description !== undefined ? { description } : {}),
+  };
   const query = context.client.from("registries");
   const result = registry
     ? await query.update(row).eq("id", registry).eq("owner_id", context.user.id).select("id").maybeSingle()
     : await query.insert({ ...row, owner_id: context.user.id }).select("id").single();
   const pending = slugValue(form, "listing");
   const destination = result.data ? "/registries?registry=" + result.data.id + (pending ? "&listing=" + pending : "") : "/registries";
+  if (registry && result.data) revalidatePath("/registries/" + registry);
   go(destination, result.error || !result.data ? "error" : "saved");
 }
 
@@ -150,9 +159,19 @@ export async function changeRegistryItem(form: FormData) {
     .select("id").eq("id", registry).eq("owner_id", context.user.id).maybeSingle();
   if (!ownedRegistry) return go("/registries", "error");
   const items = context.client.from("registry_items");
-  if (value(form, "intent") === "remove") {
+  const intent = value(form, "intent");
+  if (intent === "remove") {
     const { error } = await items.delete().eq("registry_id", registry).eq("listing_slug", slug);
     return go(route, error ? "error" : "saved");
+  }
+  if (intent === "update-options") {
+    const options = registryItemOptions(form.get("quantity"), form.get("priority"));
+    if (!options) return go(route, "error");
+    const { data, error } = await items.update(options).eq("registry_id", registry).eq("listing_slug", slug)
+      .select("listing_slug").maybeSingle();
+    if (error || !data) return go(route, "error");
+    revalidatePath("/registries/" + registry);
+    return go(route, "saved");
   }
   const listing = await listingBySlug(slug);
   if (!listing) return go(route, "error");
