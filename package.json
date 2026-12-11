@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.mjs scripts/*.test.mjs",
     "test:auth:e2e": "node scripts/account-e2e.mjs",
+    "test:preview": "node scripts/preview-smoke.mjs",
     "supabase:local": "node scripts/local-supabase.mjs",
     "seed:demo": "node --env-file=.env.local scripts/seed-demo.mjs"
   },
