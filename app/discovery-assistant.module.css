@@ -27,6 +27,7 @@
   box-shadow: 0 4px 15px #12352729;
   color: white;
   height: 54px;
+  order: 1;
   width: 54px;
 }
 .panel {
@@ -112,3 +113,11 @@
 }
 .send:disabled { cursor: default; opacity: .48; }
 .assistant :focus-visible { outline: 3px solid #dcac35; outline-offset: 2px; }
+.srOnly {
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
