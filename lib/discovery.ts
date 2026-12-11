@@ -68,6 +68,7 @@ const kinds = ["Activity", "Event", "Experience", "Product", "Birthday"];
 const settings = ["Indoor", "Outdoor", "Either"];
 const accessibilityOptions = ["Sensory-friendly", "Wheelchair accessible"];
 const cityZone = "America/New_York";
+const easternOffset = new Intl.DateTimeFormat("en-US", { timeZone: cityZone, timeZoneName: "longOffset" });
 const displayDate = new Intl.DateTimeFormat("en-US", { timeZone: cityZone, month: "short", day: "numeric" });
 const displayTime = new Intl.DateTimeFormat("en-US", { timeZone: cityZone, weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2, minimumFractionDigits: 0 });
@@ -125,7 +126,7 @@ function option(value: string | undefined, values: string[]) {
 }
 
 function finiteNumber(value: string | number | undefined, max: number) {
-  if (value === undefined || value === "") return;
+  if (value === undefined || (typeof value === "string" && !/^\d+(?:\.\d+)?$/.test(value.trim()))) return;
   const numeric = Number(value);
   return Number.isFinite(numeric) && numeric >= 0 && numeric <= max ? numeric : undefined;
 }
@@ -143,19 +144,22 @@ function calendarDate(date: Date) {
 }
 
 function localHour(day: string, hour: number) {
-  const reference = new Date(day + "T12:00:00Z");
-  const zone = new Intl.DateTimeFormat("en-US", { timeZone: cityZone, timeZoneName: "longOffset" }).formatToParts(reference)
+  const wallTime = day + "T" + String(hour).padStart(2, "0") + ":00:00";
+  const offsetAt = (date: Date) => easternOffset.formatToParts(date)
     .find((part) => part.type === "timeZoneName")?.value.replace("GMT", "") || "-05:00";
-  return new Date(day + "T" + String(hour).padStart(2, "0") + ":00:00" + zone).toISOString();
+  const first = new Date(wallTime + offsetAt(new Date(wallTime + "Z")));
+  return new Date(wallTime + offsetAt(first)).toISOString();
 }
 
 function searchDays(dateOption: string | undefined, query: string, currentDate: Date) {
   const today = calendarDate(currentDate);
   const weekday = new Date(today + "T12:00:00Z").getUTCDay();
   const explicitDate = dateOption || query.match(/\b\d{4}-\d{2}-\d{2}\b/)?.[0];
-  if (explicitDate && /^\d{4}-\d{2}-\d{2}$/.test(explicitDate) && Number.isFinite(Date.parse(explicitDate))) {
+  const parsedDate = explicitDate && /^\d{4}-\d{2}-\d{2}$/.test(explicitDate) ? new Date(explicitDate) : null;
+  if (parsedDate && Number.isFinite(parsedDate.valueOf()) && parsedDate.toISOString().slice(0, 10) === explicitDate) {
     return { first: explicitDate, last: explicitDate, label: "" };
   }
+  if (explicitDate) return { invalid: true } as const;
   if (query.includes("weekend")) {
     const toSaturday = weekday === 0 && !query.includes("next weekend") ? -1 : (6 - weekday + 7) % 7;
     const shift = query.includes("next weekend") && weekday !== 0 ? 7 : 0;
@@ -175,20 +179,48 @@ function searchDays(dateOption: string | undefined, query: string, currentDate: 
   }
 }
 
+const ageSuffix = "(?:years?[ -]?olds?|yo)";
+const ageList = "\\d{1,2}(?:\\s*(?:,\\s*(?:and\\s+)?|[-&]|and\\b|to\\b)\\s*\\d{1,2})*";
+const ageExpressions = new RegExp(`\\b(?:ages?\\s+(${ageList})|(${ageList})[ -]?${ageSuffix})\\b`, "g");
+const ageBounds = new RegExp(`\\b(?:(?:ages?|kids|children|child)\\s+under\\s+(\\d{1,2})\\b|under\\s+(\\d{1,2})[ -]?${ageSuffix}\\b)`, "g");
+const budgetExpressions = /\b(under|less than|below|within|up to|at most|no more than|max(?:imum)?|budget(?: of)?)\s*(\$\s*)?(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)(?![\d,.]\d|\d)/g;
+const nonPriceSuffix = /^\s*(?:-\s*)?(?:years?|months?|yo|kids|children|people|guests|participants)\b/;
+
+function readBudgets(text: string, explicitMax: string | number | undefined) {
+  let maxPrice = finiteNumber(explicitMax, 100000);
+  let strictPrice: number | undefined;
+  if (/\bfree\b/.test(text)) maxPrice = 0;
+  for (const found of text.matchAll(budgetExpressions)) {
+    const [matched, modifier, currency, amount] = found;
+    const before = text.slice(0, found.index);
+    const after = text.slice(found.index + matched.length);
+    if (!currency && (nonPriceSuffix.test(after) || /\b(?:ages?|kids|children|child)\s*$/.test(before))) continue;
+    const value = finiteNumber(amount.replaceAll(",", ""), 100000);
+    if (value === undefined) continue;
+    if (modifier === "under" || modifier === "less than" || modifier === "below") {
+      strictPrice = Math.min(strictPrice ?? Infinity, value);
+    } else {
+      maxPrice = Math.min(maxPrice ?? Infinity, value);
+    }
+  }
+  return { maxPrice, strictPrice };
+}
+
 export function interpretSearch(query: string, filters: SearchFilters = {}, currentDate = new Date()) {
   const text = query.slice(0, 350).toLowerCase().replace(/[’–—]/g, (symbol) => symbol === "’" ? "'" : "-")
     .replace(new RegExp("\\b(" + numbers.join("|") + ")\\b", "g"), (value) => String(numbers.indexOf(value)));
   const constraints: SearchConstraints = {};
   const criteria: string[] = [];
 
-  constraints.location = option(filters.location, locationNames) ?? locationNames.find((place) => text.includes(place.toLowerCase()));
+  constraints.location = option(filters.location, locationNames) ?? locationNames.find((place) => new RegExp(`\\b${place.toLowerCase()}\\b`).test(text));
   constraints.category = option(filters.category, catalog.categories.map((category) => category.name));
   constraints.kind = option(filters.kind, kinds);
   if (!constraints.kind) {
-    if (/\bbirthday\b/.test(text) && !/\bgifts?\b/.test(text)) constraints.kind = "Birthday";
+    if (/\bbirthdays?\b/.test(text) && !/\bgifts?\b/.test(text)) constraints.kind = "Birthday";
     else if (/\b(gifts?|products?|kit)\b/.test(text)) constraints.kind = "Product";
     else if (/\bevents?\b/.test(text)) constraints.kind = "Event";
     else if (/\bexperiences?\b/.test(text)) constraints.kind = "Experience";
+    else if (/\b(classes|class|workshops?)\b/.test(text)) constraints.kind = "Activity";
   }
   constraints.setting = option(filters.setting, settings);
   if (!constraints.setting) {
@@ -202,10 +234,13 @@ export function interpretSearch(query: string, filters: SearchFilters = {}, curr
     else if (/\b(wheelchair|step[- ]free)\b/.test(text)) constraints.accessibility = "Wheelchair accessible";
   }
 
-  const ages = [...text.matchAll(/\b(\d{1,2})[ -]?(?:years?[ -]?olds?|yo)\b/g)].map((match) => Number(match[1]));
-  const labelledAges = text.match(/\bages? (\d{1,2})(?:\s*(?:and|to|or|&)\s*(\d{1,2}))?/);
-  if (labelledAges) {
-    for (const value of labelledAges.slice(1)) if (value) ages.push(Number(value));
+  const ages = [...text.matchAll(ageBounds)].flatMap((match) => {
+    const exclusive = Number(match[1] ?? match[2]);
+    return exclusive > 0 && exclusive <= 19 ? [0, exclusive - 1] : [];
+  });
+  const withoutAgeBounds = text.replace(ageBounds, " ");
+  for (const match of withoutAgeBounds.matchAll(ageExpressions)) {
+    ages.push(...(match[1] ?? match[2]).split(/\D+/).map(Number));
   }
   if (/\b(toddlers?)\b/.test(text)) ages.push(2);
   if (/\b(baby|babies|infants?)\b/.test(text)) ages.push(0);
@@ -215,24 +250,24 @@ export function interpretSearch(query: string, filters: SearchFilters = {}, curr
   if (ageChoice !== undefined) ages.push(ageChoice);
   if (ages.length) constraints.ages = [...new Set(ages.filter((age) => age <= 18))].sort((left, right) => left - right);
 
-  constraints.maxPrice = finiteNumber(filters.maxPrice, 100000);
-  if (/\bfree\b/.test(text)) constraints.maxPrice = 0;
-  const strictPrice = text.match(/\b(?:under|less than|below)\s*\$?\s*([0-9]+(?:\.[0-9]{1,2})?)/);
-  if (strictPrice) constraints.strictPrice = finiteNumber(strictPrice[1], 100000);
-  const inclusivePrice = text.match(/\b(?:up to|at most|max|maximum|budget of)\s*\$?\s*([0-9]+(?:\.[0-9]{1,2})?)/);
-  if (inclusivePrice) constraints.maxPrice = Math.min(constraints.maxPrice ?? Infinity, Number(inclusivePrice[1]));
+  Object.assign(constraints, readBudgets(text, filters.maxPrice));
   const group = text.match(/\b(?:for|group of|capacity)\s+(\d{1,2})\s*(?:kids|children|people|guests|participants)\b/);
   if (group) constraints.capacity = Number(group[1]);
 
   const days = searchDays(filters.date, text, currentDate);
-  if (days) {
+  if (days && "invalid" in days) {
+    // Both retrieval paths apply a half-open date interval.
+    constraints.start = currentDate.toISOString();
+    constraints.end = constraints.start;
+    criteria.push("Invalid date");
+  } else if (days) {
     const time = text.match(/\b(morning|afternoon|evening|tonight)\b/)?.[1];
     const startHour = time === "morning" ? 6 : time === "afternoon" ? 12 : time ? 17 : 0;
     const endHour = time === "morning" ? 12 : time === "afternoon" ? 17 : 0;
     constraints.start = localHour(days.first, startHour);
     constraints.end = localHour(endHour ? days.last : addDays(days.last, 1), endHour);
     if (constraints.start < currentDate.toISOString()) constraints.start = currentDate.toISOString();
-    criteria.push([days.label || displayDate.format(new Date(constraints.start)), time].filter(Boolean).join(" "));
+    criteria.push([days.label || displayDate.format(new Date(localHour(days.first, 0))), time].filter(Boolean).join(" "));
   }
 
   for (const key of ["location", "category", "kind", "setting", "accessibility"] as const) {
@@ -245,7 +280,8 @@ export function interpretSearch(query: string, filters: SearchFilters = {}, curr
     criteria.push("Under " + listingPrice(constraints.strictPrice));
   } else if (constraints.maxPrice !== undefined) criteria.push("Up to " + listingPrice(constraints.maxPrice));
 
-  const content = locationNames.reduce((rest, location) => rest.replaceAll(location.toLowerCase(), " "), text);
+  const content = locationNames.reduce((rest, location) => rest.replaceAll(location.toLowerCase(), " "),
+    withoutAgeBounds.replace(ageExpressions, " "));
   const words = [...new Set(content.match(/[a-z]{2,}/g)?.filter((word) => !ignoredWords.has(word)
     && !["toddler", "toddlers", "baby", "babies", "infants", "infant", "preschooler", "preschoolers", "teen", "teens", "teenager", "teenagers", "people", "participants", "guests", "wheelchair", "step", "low", "stimulus"].includes(word)) ?? [])]
     .slice(0, 12);
