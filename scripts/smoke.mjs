@@ -309,6 +309,11 @@ try {
     await navigate(`/registries?listing=${encodeURIComponent(savedSlug)}`);
     await clickButton("Create registry", { title: "Competition QA wishlist", visibility: "public" });
     const registryPath = await until(pathLink("/registries/"), "Create a shareable registry");
+    await until(`new URL(location.href).searchParams.get('listing') === ${JSON.stringify(savedSlug)}`, "Preserve the selected listing while creating a registry");
+    assert(await evaluate(`[...document.querySelectorAll('form select[name="listing"]')].some((select) => select.value === ${JSON.stringify(savedSlug)})`), "Registry did not select the intended listing");
+    await until(buttonFound("Copy link"), "Find registry copy control");
+    await evaluate(`[...document.querySelectorAll('button')].find((button) => button.textContent.trim() === 'Copy link').click()`);
+    await until(`[...document.querySelectorAll('[role="status"]')].some((status) => ['Link copied', 'Select the link to copy it'].includes(status.textContent))`, "Copy public registry link");
     await clickButton("Add to registry", { listing: savedSlug });
     await until(`document.querySelector('.ak-panel .ak-workspace-list a[href=${JSON.stringify(listing)}]')?.href`, "Add the listing to the registry");
     const shared = await get(registryPath);
