@@ -11,6 +11,7 @@ const modelChecksums = {
   "tokenizer_config.json": "9261e7d79b44c8195c1cada2b453e55b00aeb81e907a6664974b4d7776172ab3",
   "onnx/model_quantized.onnx": "afdb6f1a0e45b715d0bb9b11772f032c399babd23bfc31fed1c170afc848bdb1",
 };
+const usage = "Usage: AK_EMBEDDING_MODEL_DIR=<offline-model-root> node scripts/process-listing-embeddings.mjs --run-local";
 
 function query(sql) {
   // The disposable Discovery port agrees with scripts/local-supabase.mjs.
@@ -37,8 +38,14 @@ async function verifyModel(directory) {
 }
 
 async function work() {
+  if (process.argv.slice(2).join(" ") === "--help") {
+    console.log(usage);
+    console.log(`Store the four pinned model files under <offline-model-root>/${model.id}/.`);
+    console.log(`Model revision ${model.revision}. The worker handles up to five queued jobs per run on 127.0.0.1:55322.`);
+    return;
+  }
   if (process.argv.slice(2).join(" ") !== "--run-local" || !process.env.AK_EMBEDDING_MODEL_DIR) {
-    throw new Error("Usage: AK_EMBEDDING_MODEL_DIR=<offline-model-root> node scripts/process-listing-embeddings.mjs --run-local");
+    throw new Error(usage);
   }
 
   query("select 1 from ak_private.listing_embedding_jobs limit 1;");

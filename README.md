@@ -36,3 +36,7 @@ Use Node.js 24 and run `npm ci`, `npm test`, `npm run typecheck`, and `npm run b
 4. Use `npm run supabase:local -- status` to check the local stacks and `npm run supabase:local -- stop` when finished. Keep the two competition databases unchanged during judging.
 
 Hosted registration and account recovery require a separate permitted Family backend, configured email delivery, and an exact callback allowlist. The fixture-only Vercel preview cannot exercise those flows.
+
+### Follow-on persistence checks
+
+The local-only Auth browser harness is `npm run test:auth:e2e`. See [the checkpoint](BACKLOG.md#continuation-checkpoint) for the isolated Family and Mailpit environment variables. The PostgreSQL policy suite is part of `npm test` and uses disposable databases. New publication embeddings are queued by Discovery migration 009. The offline worker accepts a pinned local model directory and connects only to the disposable Discovery SQL port.

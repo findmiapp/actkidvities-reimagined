@@ -1,15 +1,8 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { resolve } from "node:path";
-import { pathToFileURL } from "node:url";
 import test from "node:test";
-
-const pgliteDist = process.env.AK_PGLITE_TEST_DIST;
-if (!pgliteDist) throw new Error("Set AK_PGLITE_TEST_DIST to the dist directory of a local PGlite 0.3.15 install.");
-
-const atDist = (file) => pathToFileURL(resolve(pgliteDist, file)).href;
-const { PGlite } = await import(atDist("index.js"));
-const { vector } = await import(atDist("vector/index.js"));
+import { PGlite } from "@electric-sql/pglite";
+import { vector } from "@electric-sql/pglite-pgvector";
 const db = new PGlite({ extensions: { vector } });
 const model = JSON.parse(await readFile(new URL("../lib/embedding-model.json", import.meta.url), "utf8"));
 const candidate = "test-new-school-lab";
